@@ -1,0 +1,17 @@
+# Neural Physarum pressure and stability experiment
+
+Approved 2026-12-09. The experiment retains the existing GenFP material coordinates, GNN-GRU and BoxSoftmax evolution.
+
+## Water
+
+Reuse the grounded tangent solve to produce both edge transfer and signed node head change. Use the same closure mask and taper for both. Append bounded worst emergency margin and mean bounded shortfall to node observations. Both experimental arms use the wider encoder, paired initialization and batch order. The control receives two exact zero channels. Existing checkpoints retain the original four channels. The adapter supplies the emergency threshold offset. Linear nodes, fixed heads, padding and empty contingency sets receive zero extension.
+
+Reject wrong sign, nonzero fixed heads, invalid option or threshold, hidden extra solves and dropped gradients. Test edge reversal, masked closure and padding, exact frozen tangent identity, nonlinear sign, near-bridge finite differences, end-to-end N1-N7 on CPU and CUDA. These establish observation correctness and cost. Exact N-1 scores still supervise T5/T10/T15.
+
+Use the original 64/20 train/selection graphs, paired seeds 0 to 4, batch 8, AdamW and constant learning rate. Compare control and pressure at epoch 35 (280 updates). Continue the same pressure training from epoch 35 to 105 (840 updates), carrying optimizer, batch order and validation minimum forward. Compute same-graph Unit and a Fixed scalar selected only on the 20 validation graphs. Score LAST (rollout step 15) and BEST_SERVICE (minimum exact objective over service-feasible steps, including initialization) at tolerance 0.0001 m. Report all four service-pair counts, and cost delta among jointly eligible seed-graph pairs. Real-water gate is nonlower service rate and nonhigher mean paired service objective on both synthetic splits against Unit and Fixed, for both delivery views. Report the epoch-35 to epoch-105 comparison even when the real-water gate fails.
+
+## Linear
+
+Replay the original five frozen checkpoints. At T10 hold the incoming GRU state fixed and perturb feasible material shares symmetrically in log coordinates along deterministic random directions on interior edges. Measure relative displacement after 1, 3 and 5 closed-loop steps on the original dense validation and the two dense/sparse development collections. Keep real graphs out of the decision. For the dense-only branch, require seed 0 to be lower than both seeds 1 and 2 at horizon 5 on the dense validation collection and both dense development sets to justify a dense-only stability intervention. Otherwise use the training-distribution comparison.
+
+Use Base and one selected intervention, five paired seeds, 192 graphs, unchanged original validation, 35 epochs and batch 8. The dense-only intervention uses a late, feasible state perturbation during training, with the original objective and no extra dynamics at inference. The distribution intervention replaces 48 of the existing 192 training graphs with synthetic spanning-tree-plus-chord graphs, retaining lengths, demands, node counts and budgets for the paired cases and regenerating training-only Unit references. Reject disconnected graphs, truncated OD coverage and any change to the original validation/test splits. Record T5/T10/T15 by density and compare formal linear transfer after freezing candidates. Training interventions do not establish closed-loop contraction.

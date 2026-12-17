@@ -1,0 +1,30 @@
+{
+  "revision": "841138a6fb92e071fbff9ec1e69e373de8baa960",
+  "files": {
+    "_tmp/gd_net_841138/model.py": "e3b2d103f3aba1870a34edf108922f9bfc60baf5610861ca7341e458328bfea2",
+    "_tmp/gd_net_841138/train_gnns.py": "7be44793a252b96740ef946fa8a2b72f32d9eaf4f3ae63278daa376bc7915ee7",
+    "_tmp/gd_net_841138/test_gnns.py": "05e23258e1b4e20f80e05f82a114ace792d835690e6e764da6b9edd541eb876e",
+    "_tmp/gd_net_841138/train_model3.py": "6fee980d6e4a95df035b70a4a5241902a7a9fddce82109d74f7661ea45088385",
+    "_tmp/gd_net_841138/train_covering.py": "7212d0784610affd7aeda16c80d5a45a7876710a0cb741b2f4432e120f00632a",
+    "_tmp/gd_net_841138/gcns/models/utils.py": "61df2c1faaf617472dc2e1e5f9538e1cc6b775c8d761a25df37670c13cffa511",
+    "_tmp/gd_net_841138/gcns/models/gcnconv.py": "6ac258317737bbffce0e9fe1332fb34fb9806b9e01db66c0784587347c2964b7",
+    "_tmp/gd_net_841138/gcns/models/hetero_conv.py": "ff907b247c98184f3f44c02b2dba41708567aff3dfa0a6bf4385ee95cebd6c8e",
+    "_tmp/gd_net_841138/gcns/models/hetero_gnn.py": "5cf85650582839d6a3dcca6e5580991262e8a030e8280afbcb63fd82aec8c8e9",
+    "_tmp/gd_net_841138/test_covering.py": "3bf826ca87cb09c2940e509dc70d7d995697dd4741ac43244aaebe3c337fc007",
+    "_tmp/gd_net_841138/test_model3.py": "7b399734933663f30dcc2197b9c7853abc0008a2c5e289022290ff1b41dbae46",
+    "_tmp/gd_net_841138/helper.py": "34c44317801b92f887a2f56d674cfda20992e328680a343910a885af9786bf28"
+  },
+  "evalHash": "f25662ca1213104a88b55608945632e87d4ef05a0603e05cfc1f7cae4dc143d8",
+  "dataSeed": 2026121709,
+  "train": 5000,
+  "valid": 100,
+  "batch": 32,
+  "epochs": 8,
+  "lr": 0.001,
+  "seeds": [
+    0,
+    1
+  ],
+  "epsilon": 0.2,
+  "feasibility": 1e-7
+}

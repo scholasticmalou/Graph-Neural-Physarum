@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GenFP · 从资源交换到神经模型</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f4f6f5; --white: #fff; --ink: #182b32; --muted: #50636a;
+      --line: #c9d5d4; --teal: #136e62; --teal-light: #e8f3ee;
+      --blue: #305a83; --blue-light: #edf3f8;
+      --rust: #a3402a; --rust-light: #f9eee7;
+      --sans: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+      --math: "Cambria Math", "Times New Roman", serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 15px/1.6 var(--sans); letter-spacing: 0; }
+    a { color: var(--blue); text-underline-offset: 3px; }
+    a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+    main { width: min(1160px, calc(100% - 48px)); margin: 0 auto; }
+    header, section, footer { padding: 24px 0; border-bottom: 1px solid var(--line); }
+    header { display: flex; justify-content: space-between; gap: 18px; align-items: end; border-top: 4px solid var(--teal); }
+    h1, h2, h3, p, figure { margin: 0; }
+    h1 { font-size: 34px; line-height: 1.2; }
+    h2 { font-size: 23px; line-height: 1.3; }
+    h3 { font-size: 16px; line-height: 1.4; }
+    p { color: var(--muted); }
+    .deck { margin-top: 7px; }
+    .eyebrow, .kicker, .legend, .caption { font-size: 13px; }
+    .eyebrow { font-weight: 700; color: var(--teal); margin-bottom: 5px; }
+    nav { display: flex; column-gap: 16px; row-gap: 8px; flex-wrap: wrap; justify-content: end; font-size: 14px; }
+    nav a { text-wrap: nowrap; }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 13px; }
+    .kicker { color: var(--muted); }
+    .domain { display: flex; gap: 10px 16px; flex-wrap: wrap; align-items: center; padding: 9px 12px; background: var(--white); border-block: 1px solid var(--line); margin-bottom: 16px; }
+    .domain p { flex: 1 1 320px; font-size: 14px; }
+    .segmented { display: inline-flex; border: 1px solid var(--line); border-radius: 5px; flex-wrap: wrap; }
+    button { font: inherit; font-size: 13px; color: var(--muted); background: transparent; border: 0; cursor: pointer; padding: 5px 10px; min-height: 32px; }
+    button + button { border-left: 1px solid var(--line); }
+    button[aria-pressed="true"] { color: var(--teal); background: var(--teal-light); font-weight: 700; }
+    .flow { display: grid; grid-template-columns: 1fr 1.05fr 1.4fr 1fr; gap: 23px; align-items: stretch; }
+    .node { min-width: 0; position: relative; padding: 11px 13px 13px; border: 1px solid var(--line); border-radius: 6px; background: var(--white); }
+    .node h3 { color: var(--ink); margin: 3px 0 5px; }
+    .node p { font-size: 14px; }
+    .node:not(:last-child)::after { content: "→"; color: var(--muted); font-size: 20px; position: absolute; right: -22px; top: calc(50% - 15px); }
+    .node.exchange { background: var(--teal-light); border-color: var(--teal); }
+    .node .math { font-size: 17px; color: var(--teal); }
+    .math { font-family: var(--math); font-variant-numeric: lining-nums; }
+    .loop { border: solid var(--teal); border-width: 0 1px 1px; border-radius: 0 0 6px 6px; margin: 0 8% 0; padding: 4px 10px 5px; font-size: 13px; color: var(--teal); text-align: center; }
+    .derivations, .metrics, .teaser-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .branch { min-width: 0; border-top: 3px solid var(--line); padding: 10px 10px 0 2px; }
+    .branch h3 { font-size: 19px; margin: 3px 0 5px; }
+    .branch.published { border-color: var(--blue); }
+    .branch.candidate { border-color: var(--teal); }
+    .branch.candidate h3 { color: var(--teal); }
+    .branch .math { font-size: 17px; margin: 5px 0; color: var(--ink); }
+    .branch .caption { margin-top: 6px; }
+    .status { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .published .status { color: var(--blue); }
+    .candidate .status { color: var(--teal); }
+    .branch small { display: block; margin-top: 7px; color: var(--muted); line-height: 1.5; }
+    .metrics { border-block: 1px solid var(--line); background: var(--white); padding: 11px 13px; }
+    .metrics h3 { margin-bottom: 2px; }
+    .metrics p { font-size: 14px; }
+    details { margin-top: 11px; }
+    summary { cursor: pointer; color: var(--blue); font-size: 14px; font-weight: 600; }
+    details p { margin: 6px 0; font-size: 14px; }
+    .teaser-head h2 { font-size: 26px; }
+    .teaser-head .deck { margin-top: 4px; }
+    .panel { min-width: 0; background: var(--white); padding: 12px; border-top: 2px solid var(--line); }
+    .panel h3 { margin: 2px 0 3px; }
+    .panel .caption { min-height: 40px; }
+    .letter { font: 700 13px var(--sans); color: var(--teal); margin-right: 5px; }
+    .diagram { width: 100%; height: auto; display: block; overflow: visible; font-family: var(--sans); }
+    .diagram text { fill: var(--ink); font-size: 12px; }
+    .diagram .tiny { font-size: 11px; }
+    .diagram .node-label { font-size: 10px; text-anchor: middle; dominant-baseline: central; }
+    .diagram .rung-a { fill: var(--rust); font-weight: 700; }
+    .diagram .rung-b { fill: var(--blue); font-weight: 700; }
+    .diagram .fond { stroke: var(--line); stroke-width: 2.2; fill: none; }
+    .diagram .edge-a { stroke: var(--rust); stroke-width: 3; fill: none; }
+    .diagram .edge-b { stroke: var(--blue); stroke-width: 3; fill: none; }
+    .diagram circle { fill: var(--white); stroke: var(--muted); stroke-width: 1.3; }
+    .diagram .source { fill: var(--teal-light); stroke: var(--teal); }
+    .diagram .failed { stroke: var(--rust); stroke-width: 2.1; fill: none; stroke-dasharray: 4 4; }
+    .diagram .active-flow { stroke: var(--rust); stroke-width: 3.2; fill: none; }
+    .teaser-note { margin-top: 10px; border-left: 3px solid var(--teal); padding: 3px 0 3px 10px; font-size: 14px; }
+    footer { border-bottom: 0; font-size: 13px; color: var(--muted); padding: 14px 0 25px; }
+    footer a { margin-right: 12px; display: inline-block; }
+    @media (max-width: 800px) {
+      main { width: calc(100% - 32px); }
+      header, .section-head { align-items: start; }
+      header { flex-direction: column; }
+      nav { justify-content: start; }
+      .flow { grid-template-columns: 1fr; }
+      .node:not(:last-child)::after { content: "↓"; top: auto; bottom: -24px; right: calc(50% - 6px); }
+      .teaser-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      h1 { font-size: 27px; }
+      h2, .teaser-head h2 { font-size: 21px; }
+      header, section { padding: 17px 0; }
+      .section-head { flex-direction: column; gap: 3px; }
+      .flow, .derivations, .metrics, .teaser-grid { grid-template-columns: 1fr; }
+      .loop { margin-inline: 3%; }
+      .panel .caption { min-height: 0; }
+    }
+    @media print {
+      body { background: white; }
+      main { width: 100%; }
+      header, section, footer { break-inside: avoid; }
+      #twin-rung { break-before: page; }
+      nav, details { display: none; }
+      * { print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div class="eyebrow">GenFP / 理论与模型</div>
+      <h1>从资源交换到神经模型</h1>
+      <p class="deck">物理反馈提供材料收益，交换律定义结构怎样演化。</p>
+    </div>
+    <nav aria-label="图件"><a href="#architecture">架构图</a><a href="#twin-rung">Twin-Rung 草图</a></nav>
+  </header>
+
+  <section id="architecture" aria-labelledby="architecture-title">
+    <div class="section-head">
+      <h2 id="architecture-title">01　共同理论：按收益差交换资源</h2>
+      <span class="kicker">共享状态、反馈语义与约束</span>
+    </div>
+    <div class="domain">
+      <div class="segmented" role="group" aria-label="物理解算域">
+        <button type="button" id="linear" aria-pressed="true" data-domain="linear">线性阻性网</button>
+        <button type="button" id="water" aria-pressed="false" data-domain="water">非线性水网</button>
+      </div>
+      <p id="domain-note" aria-live="polite">Kirchhoff ＋ 转移阻抗；需求、断边工况与预算由任务给定。</p>
+    </div>
+    <div class="flow">
+      <div class="node">
+        <div class="status">STATE</div>
+        <h3>连续材料份额 <i class="math">x</i><sub>t</sub></h3>
+        <p>候选图上的材料分配；总预算与每条边的盒界。</p>
+      </div>
+      <div class="node">
+        <div class="status">PHYSICS</div>
+        <h3>常态与扰动反馈</h3>
+        <p>由任务方程求状态、目标、边际材料收益 <i class="math">g</i> 与服务状态。</p>
+      </div>
+      <div class="node exchange">
+        <div class="status">EXCHANGE LAW</div>
+        <h3>成对材料交换</h3>
+        <p class="math">ẋ<sub>i</sub> = ∑<sub>j</sub> w<sub>ij</sub>(g<sub>i</sub> − g<sub>j</sub>)</p>
+        <p><i class="math">w</i><sub>ij</sub> = <i class="math">w</i><sub>ji</sub> ≥ 0；反对称通量守恒，光滑内点耗散。</p>
+      </div>
+      <div class="node">
+        <div class="status">VERIFICATION</div>
+        <h3>离散候选与物理复核</h3>
+        <p>求满足预算和盒界的候选；重算目标，通过接受后推进。</p>
+      </div>
+    </div>
+    <div class="loop">↶　接受的新材料状态回到物理解算，形成结构适应闭环</div>
+  </section>
+
+  <section aria-labelledby="models-title">
+    <div class="section-head">
+      <h2 id="models-title">02　同一理论的三类实现</h2>
+      <span class="kicker">跨域共享模型结构；各任务独立权重与校准</span>
+    </div>
+    <div class="derivations">
+      <article class="branch">
+        <div class="status">解析参考</div>
+        <h3>Unit / Fixed · Exchange-Ref</h3>
+        <p class="math">r<sub>e</sub> = 1　或　w<sub>ij</sub><sup>ref</sup> = α<sub>0</sub>x<sub>i</sub>x<sub>j</sub></p>
+        <p>固定响应的镜像实现；固定交换强度的通量实现。共享连续原型，各自有离散参考。</p>
+      </article>
+      <article class="branch published">
+        <div class="status">现行主表 · 倍率模型</div>
+        <h3>UniversalDyn7</h3>
+        <p class="math">每条边 → r<sub>e</sub>，s<sub>e</sub> = c·r<sub>e</sub></p>
+        <p>七维材料观测与历史 → 逐边读出 → 同步重算预算乘子的镜像步。</p>
+        <small>一跳倍率头只在读出前增加邻边消息；与等参数量逐边头对照。</small>
+      </article>
+      <article class="branch candidate">
+        <div class="status">研究候选 · 合成线性初评</div>
+        <h3>Exchange GenFP · V1</h3>
+        <p class="math">每对边 → w<sub>ij</sub> = w<sub>ji</sub></p>
+        <p>全局参考交换池保留跨分量通道；线图 GNN 调制邻边对，接盒约束通量算子。</p>
+        <small>48 图 × 5 种子：相对 Exchange-Ref −0.435%；相对 Dyn7 +0.314%（目标越低越好）。</small>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="evidence-title">
+    <div class="section-head"><h2 id="evidence-title">03　评价：交付质量、平衡与服务</h2></div>
+    <div class="metrics">
+      <div><h3>15 步末态</h3><p>固定更新预算下的原目标、可行性及求解试探数。</p></div>
+      <div><h3>材料平衡</h3><p>同轨迹读取 5 / 15 / 30 / 50 步交换残差，区分平衡、步数用尽与回溯停滞。</p></div>
+      <div><h3>达标设计</h3><p>末态与沿途最佳已核验达标解分开；后者不推进迭代状态。</p></div>
+    </div>
+    <details>
+      <summary>当前实现与训练路径</summary>
+      <p>Dyn7 零读出取 <i class="math">r</i><sub>e</sub>=1，恢复同一步幅的 Fixed。Exchange V1 零对读出恢复 Exchange-Ref；它与镜像参考共享连续原型，不要求有限步候选相同。</p>
+      <p>训练沿已接受步回传终态一阶收益及读出正则，按固定分支隐式微分；物理重算、回溯选择和服务核验各有独立职责。</p>
+    </details>
+  </section>
+
+  <section id="twin-rung" aria-labelledby="teaser-title">
+    <div class="section-head teaser-head">
+      <div>
+        <div class="eyebrow">Twin-Rung / 论文 teaser 草图</div>
+        <h2 id="teaser-title">本边观测相同，更新方向相反</h2>
+        <p class="deck">7 节点、10 条边，均匀初值；线性韧性目标（γ=0.5，故障权重 0.5）。</p>
+      </div>
+    </div>
+    <div class="teaser-grid">
+      <figure class="panel">
+        <h3><span class="letter">A</span>常态下不可分辨</h3>
+        <p class="caption">两条横桥常态流量均约为零，本边观测与自杠杆／自故障影响相同。</p>
+        <svg class="diagram" viewBox="0 0 342 176" role="img" aria-label="两个共享节点 3 的电桥，横桥 A 为 1 到 2，横桥 B 为 4 到 5，常态均无流">
+          <defs>
+            <path id="twin-outline" d="M33 86 94 34 165 86 94 138Z M165 86 233 34 300 86 233 138Z"/>
+            <g id="twin-vertices" text-anchor="middle" dominant-baseline="central" font-size="10">
+              <g stroke="#50636a" stroke-width="1.3" fill="#fff">
+                <circle cx="33" cy="86" r="8" fill="#e8f3ee" stroke="#136e62"/>
+                <circle cx="94" cy="34" r="8" fill="#e8f3ee" stroke="#136e62"/>
+                <circle cx="94" cy="138" r="8" fill="#e8f3ee" stroke="#136e62"/>
+                <circle cx="165" cy="86" r="8"/><circle cx="233" cy="34" r="8"/>
+                <circle cx="233" cy="138" r="8"/><circle cx="300" cy="86" r="8"/>
+              </g>
+              <g fill="#182b32">
+                <text x="33" y="86">0</text><text x="94" y="34">1</text><text x="94" y="138">2</text>
+                <text x="165" y="86">3</text><text x="233" y="34">4</text>
+                <text x="233" y="138">5</text><text x="300" y="86">6</text>
+              </g>
+            </g>
+          </defs>
+          <use href="#twin-outline" class="fond"/>
+          <path class="edge-a" d="M94 34V138"/><path class="edge-b" d="M233 34V138"/>
+          <use href="#twin-vertices"/>
+          <text class="rung-a" x="105" y="86">eA</text><text class="rung-b" x="244" y="86">eB</text>
+          <text class="tiny" x="4" y="90">−2</text><text class="tiny" x="87" y="18">+1</text><text class="tiny" x="87" y="163">+1</text>
+        </svg>
+        <figcaption class="caption">需求只加在左侧电桥；两横桥自杠杆率均为 0.7619。</figcaption>
+      </figure>
+      <figure class="panel">
+        <h3><span class="letter">B</span>他边故障暴露备援价值</h3>
+        <p class="caption">将边 0–1 的电导降至初值的 0.001，左侧横桥参与重分流。</p>
+        <svg class="diagram" viewBox="0 0 342 176" role="img" aria-label="边 0 到 1 发生降导故障，横桥 A 出现从节点 1 到 2 的流量，横桥 B 仍为零">
+          <defs>
+            <marker id="flow-head" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+              <path d="M0 0L8 4L0 8Z" fill="#a3402a"/>
+            </marker>
+          </defs>
+          <use href="#twin-outline" class="fond"/>
+          <path class="failed" d="M33 86 94 34"/>
+          <path class="edge-a" d="M94 34V138"/><path class="edge-b" d="M233 34V138"/>
+          <path class="active-flow" d="M94 54V111" marker-end="url(#flow-head)"/>
+          <path class="active-flow" d="M86 131 48 98" marker-end="url(#flow-head)"/>
+          <use href="#twin-vertices"/>
+          <path d="M56 53l9 9m0-9-9 9" stroke="#a3402a" stroke-width="2.2"/>
+          <text class="rung-a" x="105" y="84">eA</text><text class="tiny" x="105" y="102">0.939</text>
+          <text class="rung-b" x="244" y="84">eB</text><text class="tiny" x="244" y="102">0</text>
+        </svg>
+        <figcaption class="caption">箭头标示经 eA 的一条备援路径；标注为横桥流量。</figcaption>
+      </figure>
+      <figure class="panel">
+        <h3><span class="letter">C</span>应增强与应减弱</h3>
+        <p class="caption">含故障目标的预算切向负梯度给出了相反的局部设计方向。</p>
+        <svg class="diagram" viewBox="0 0 342 176" role="img" aria-label="预算切向负梯度，横桥 A 正 0.02778，横桥 B 负 0.01629">
+          <path d="M55 135H301 M178 23V135 M55 131V139 M301 131V139" stroke="#89999d" stroke-width="1"/>
+          <text x="13" y="62" class="rung-a">eA</text><text x="13" y="107" class="rung-b">eB</text>
+          <rect x="178" y="48" width="113.9" height="20" rx="2" fill="#a3402a"/>
+          <rect x="111.2" y="93" width="66.8" height="20" rx="2" fill="#305a83"/>
+          <text x="184" y="42" class="rung-a">+0.02778</text>
+          <text x="111" y="87" class="rung-b">−0.01629</text>
+          <text class="tiny" x="55" y="154" text-anchor="middle">−0.03</text>
+          <text class="tiny" x="178" y="154" text-anchor="middle">0</text>
+          <text class="tiny" x="301" y="154" text-anchor="middle">+0.03</text>
+        </svg>
+        <figcaption class="caption">同预算、均匀初值下，log D 坐标的切向方向。</figcaption>
+      </figure>
+    </div>
+    <p class="teaser-note"><strong>反例揭示的缺口：</strong>给定的本边观测不足以辨别备援价值。跨边故障反馈提供收益差，GenFP 再以它驱动预算守恒的资源交换。</p>
+  </section>
+
+  <footer>
+    <a href="../theory/THEORY_FOUNDATION.md">理论基座</a>
+    <a href="../theory/THEORY_DOMAIN_DERIVATIONS.md">Twin-Rung 原推导</a>
+    <a href="../method/GENFP_EXCHANGE_PROTOCOL_2026-12-07.md">交换型模型协议</a>
+    <a href="../../results/GENFP_EXCHANGE_GNN_V1_ANALYSIS_2026-12-07.json">V1 初评数据</a>
+  </footer>
+</main>
+
+<script>
+  const descriptions = {
+    linear: "Kirchhoff ＋ 转移阻抗；需求、断边工况与预算由任务给定。",
+    water: "Hazen–Williams GGA ＋ 伴随；统一返回边际材料收益，并单独核验常态压力。"
+  };
+  const buttons = [...document.querySelectorAll("button[data-domain]")];
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      for (const item of buttons) item.setAttribute("aria-pressed", String(item === button));
+      document.getElementById("domain-note").textContent = descriptions[button.dataset.domain];
+    });
+  }
+</script>
+</body>
+</html>

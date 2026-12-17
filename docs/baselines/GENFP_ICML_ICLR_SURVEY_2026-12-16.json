@@ -1,0 +1,277 @@
+{
+  "as_of": "2026-12-16",
+  "scope": "ICML/ICLR 2024-2026. Targeted review, not a completeness claim.",
+  "directories": [
+    {
+      "venue": "ICML",
+      "year": 2026,
+      "url": "https://proceedings.mlr.press/v306/",
+      "directory_entries": 6552,
+      "unique_urls": 6552,
+      "match_counts": [
+        31,
+        94,
+        68
+      ],
+      "union_urls": 171
+    },
+    {
+      "venue": "ICLR",
+      "year": 2026,
+      "url": "https://proceedings.iclr.cc/paper_files/paper/2026",
+      "directory_entries": 5351,
+      "unique_urls": 5351,
+      "match_counts": [
+        24,
+        67,
+        49
+      ],
+      "union_urls": 114
+    },
+    {
+      "venue": "ICML",
+      "year": 2025,
+      "url": "https://proceedings.mlr.press/v267/",
+      "directory_entries": 3330,
+      "unique_urls": 3330,
+      "match_counts": [
+        18,
+        59,
+        38
+      ],
+      "union_urls": 94
+    },
+    {
+      "venue": "ICLR",
+      "year": 2025,
+      "url": "https://proceedings.iclr.cc/paper_files/paper/2025",
+      "directory_entries": 3703,
+      "unique_urls": 3703,
+      "match_counts": [
+        21,
+        46,
+        37
+      ],
+      "union_urls": 88
+    },
+    {
+      "venue": "ICML",
+      "year": 2024,
+      "url": "https://proceedings.mlr.press/v235/",
+      "directory_entries": 2610,
+      "unique_urls": 2610,
+      "match_counts": [
+        21,
+        53,
+        45
+      ],
+      "union_urls": 99
+    },
+    {
+      "venue": "ICLR",
+      "year": 2024,
+      "url": "https://proceedings.iclr.cc/paper_files/paper/2024",
+      "directory_entries": 2260,
+      "unique_urls": 2260,
+      "match_counts": [
+        8,
+        35,
+        27
+      ],
+      "union_urls": 58
+    }
+  ],
+  "selectors": {
+    "ICML": "div.paper p.title (first anchor in sibling p.links)",
+    "ICLR": "li.conference a[title]"
+  },
+  "screen": "Normalize titles with ' '.join(tag.stripped_strings). Python re.search, re.I; union all three rounds by resolved absolute proceedings URL. Counts are directory entries, not acceptance counts or full texts read.",
+  "rounds": [
+    "learning.{1,8}(to.{1,6})?optimi[zs]|learn(ed|ing) optimi[zs]er|learn.{0,36}(solver|descent|constrained optim|optimal power|primal.dual|quadratic program|linear program|non.linear program|surrogate optim|network (design|optimi)|resource allocation|projection|topology optimi|iterative optim)|neural.{0,38}(solv|optimi[sz]er|constrained optim|feasib|power flow|topology optimi|primal.dual|mathematical program|projection|constraint satisf|constraint enfor)|constrain(t|ed).{0,20}(neural|learning to optimi|learning.to.solve|predict|learned|optimi.*(learn|diffusion|transformer|graph))|power (flow|grid|network|system)|AC.OPF|\\bOPF\\b|water distribution|thermal (network|design)|vascular network|transport network|topology optimi|network (design|resource allocation)|physical design|structural optimi|PDE.constrained|differentiable (design|optimi|physics)|physics.(aware|guided|based|informed).{0,26}(optim|design|learned|control|inverse)|resource allocation|amortized optimi|primal.dual learning|feasibi.{0,30}(network|learn|layer|nonconvex|projection)|L2O\\b|algorithm (configuration|unroll|unfold)|unroll(ed|ing) (optim|graph)|\\bgnn.{0,35}(program|constraint|optim)|graph neural.{0,30}(program|constraint|optim|power|flow)|physical system design|(design|inverse).{0,18}(PDE|physical system|physics|topolog|truss)|hydraulic|topology design|chip cooling|fluid network|Poiseuille|bio.inspired optimi|physarum|solution feasibility|optimal flow",
+    "constrained optim|solving.{1,45}optim|(?:optim|generat).{1,28}(?:design|constrain|linear program|power|feasib)|feasib(le|ility)|neural optim|unrolled|unfolded|nonconcave program|nonconvex program|nonlinear program|neural (constraint|algorithm)|graph.{1,25}(?:solv|dual|programm|satisf|flow|optim|topolog)|(?:optim|solv).{1,22}(?:predictor|neural|diffusion|nonlinear|quadratic|physical|network|graph)|physical.{1,32}(?:control|simulat|inverse)|learning.{1,35}(power|programming|precondition|solver|adaptive steps?|trajectory optimi)|implicit.{0,20}constraint|L2Opt|learning.{0,20}algorithms? for|Linearly Constrained|inverse design|PDE.{1,24}design|generali.{1,22}optimi|diffusion.{1,32}optim|adapti.{1,20}networks? (design|optimi)|primal.dual|neural.{1,12}design|amortized.{1,32}(?:solv|constrain|programming|design)|learn.{1,24}iterative|decision.focused|neural network.{1,8}hard|meta.optimi|accelerat.{1,20}(?:convex|optim|linear program)|adaptive optimizers|algorithmic reason|thermal (management|optim)|grid optim|physics.informed (learning|graph)|Learning.to.Solve|gradient.based (design|solver)|resistor|graph.*power|learnable optimiz|DeepOPF|\\bflowoptim|PDL\\b|network utility|graph.based.{1,30}design|feasibility.seeking|non.linear optimi|heuristic design|energy network|learn.{1,24}to (design|distribute|allocate)|differentiab.{1,18}(?:surrog|design|solv|simulation)|neural.{1,30}operator.{1,18}design",
+    "constrain.{1,50}(?:optimi|paramet|feasibi|solver)|optim.{1,62}(?:solver|constraint|nonconvex|black.box)|learning.{1,22}(?:accelerate|to solve|to optimi|to adapt|to project|to control|to allocat|optimizers?| step|update|hyperparameter tuning)|(?:learned|neural|unroll|adaptive|graph).{1,38}(?:solution|accelerator|precondition|interior.point|primal.dual|quadratic|sqp|descent|convex|Lagrang|feasib|satisfact|dual ascent|dynamical optim)|(?:optimization|optimisation).{1,28}(?:diffusion|operator|topolog|primal.dual|resource|learning to)|nonconvex.*(?:learn|solution|neural|engineering)|graph.{1,25}(?:constrain|design optim)|(?:nonlinear|mathematical) program|(?:learning|unroll|design|optim).{1,24}(?:power flow|grid|multi.physics|operator split|AC.OPF|OPF\\b)|\\b(?:QP|MILP|MINLP|LP|QCQP|MIQP|ADMM|NMPC|ACOPF|NLPs|KKT|optimal control|meta-optimizers?)\\b|solver (free|learn|for non|for optim)|constrained generat|learning (a|the) (solver|descent|global|general.purpose)|control co.design|neural mathematical|neuro.symbolic optim|gnn.based optim|accelerat.{1,25}(?:solver|constrained|solution)|energy.grid|water (network|system|supply)|engineering design|learned (method|iterative|algorithm|gradient)|resource.reallocat|routing.{1,30}(?:flow|path|network)|flow.{1,20}(?:network|power|distribution|topology|design)|\\bAMG\\b|[Ii]nterior.point|(?:differentiable|learning|surrogate).{0,30}simulation|electric (circuits|networks)|\\bOPA\\b|boundary conditions|optimi.{1,32}differential equations"
+  ],
+  "supplement": "Search proceedings and author pages for differentiable mechanics, architecture design, AC optimal power flow, physical design, and PI/augmented Lagrangian equivalence. Supplementary entries have no title-filter match. The 20 studies were selected for contrasting methodological roles, not performance.",
+  "matrix": [
+    {
+      "id": "R01",
+      "venue": "ICML",
+      "year": 2026,
+      "source": "title_screen",
+      "title": "On the Generalization in Topology Optimization via Sensitivity-Conditioned Bernoulli Flow Matching",
+      "site": "https://proceedings.mlr.press/v306/rashed26a.html",
+      "pdf": "https://raw.githubusercontent.com/mlresearch/v306/main/assets/rashed26a/rashed26a.pdf"
+    },
+    {
+      "id": "R02",
+      "venue": "ICML",
+      "year": 2026,
+      "source": "title_screen",
+      "title": "Geometry-Aware Neural Optimizer for Shape Optimization and Inversion",
+      "site": "https://proceedings.mlr.press/v306/guoze26a.html",
+      "pdf": "https://raw.githubusercontent.com/mlresearch/v306/main/assets/guoze26a/guoze26a.pdf"
+    },
+    {
+      "id": "R03",
+      "venue": "ICML",
+      "year": 2025,
+      "source": "title_screen",
+      "title": "Accelerating PDE-Constrained Optimization by the Derivative of Neural Operators",
+      "site": "https://proceedings.mlr.press/v267/cheng25f.html",
+      "pdf": "https://raw.githubusercontent.com/mlresearch/v267/main/assets/cheng25f/cheng25f.pdf"
+    },
+    {
+      "id": "R04",
+      "venue": "ICLR",
+      "year": 2025,
+      "source": "full_text_search",
+      "title": "Real-time design of architectural structures with differentiable mechanics and neural networks",
+      "site": "https://proceedings.iclr.cc/paper_files/paper/2025/hash/a421e88bb7db67cd0401475a0ed4a17d-Abstract-Conference.html",
+      "pdf": "https://proceedings.iclr.cc/paper_files/paper/2025/file/a421e88bb7db67cd0401475a0ed4a17d-Paper-Conference.pdf"
+    },
+    {
+      "id": "R05",
+      "venue": "ICLR",
+      "year": 2025,
+      "source": "title_screen",
+      "title": "Learning to Solve Differential Equation Constrained Optimization Problems",
+      "site": "https://proceedings.iclr.cc/paper_files/paper/2025/hash/99e0f8a68823e12cafda5106c74b04bf-Abstract-Conference.html",
+      "pdf": "https://proceedings.iclr.cc/paper_files/paper/2025/file/99e0f8a68823e12cafda5106c74b04bf-Paper-Conference.pdf"
+    },
+    {
+      "id": "R06",
+      "venue": "ICLR",
+      "year": 2026,
+      "source": "title_screen",
+      "title": "Deep FlexQP: Accelerated Nonlinear Programming via Deep Unfolding",
+      "site": "https://proceedings.iclr.cc/paper_files/paper/2026/hash/84cd19dedba8b8b7461d86c246f2c372-Abstract-Conference.html",
+      "pdf": "https://proceedings.iclr.cc/paper_files/paper/2026/file/84cd19dedba8b8b7461d86c246f2c372-Paper-Conference.pdf"
+    },
+    {
+      "id": "R07",
+      "venue": "ICML",
+      "year": 2024,
+      "source": "title_screen",
+      "title": "PDHG-Unrolled Learning-to-Optimize Method for Large-Scale Linear Programming",
+      "site": "https://proceedings.mlr.press/v235/li24ce.html",
+      "pdf": "https://raw.githubusercontent.com/mlresearch/v235/main/assets/li24ce/li24ce.pdf"
+    },
+    {
+      "id": "R08",
+      "venue": "ICML",
+      "year": 2025,
+      "source": "title_screen",
+      "title": "Primal-Dual Neural Algorithmic Reasoning",
+      "site": "https://proceedings.mlr.press/v267/he25r.html",
+      "pdf": "https://raw.githubusercontent.com/mlresearch/v267/main/assets/he25r/he25r.pdf"
+    },
+    {
+      "id": "R09",
+      "venue": "ICML",
+      "year": 2026,
+      "source": "title_screen",
+      "title": "Learning-to-Optimize via Deep Unfolded Flows",
+      "site": "https://proceedings.mlr.press/v306/saravanos26a.html",
+      "pdf": "https://raw.githubusercontent.com/mlresearch/v306/main/assets/saravanos26a/saravanos26a.pdf"
+    },
+    {
+      "id": "R10",
+      "venue": "ICML",
+      "year": 2026,
+      "source": "title_screen",
+      "title": "Diffusion-based learning framework for Constrained Nonconvex Optimization with Weighted Bootstrapped Refinement",
+      "site": "https://proceedings.mlr.press/v306/ding26aa.html",
+      "pdf": "https://raw.githubusercontent.com/mlresearch/v306/main/assets/ding26aa/ding26aa.pdf"
+    },
+    {
+      "id": "R11",
+      "venue": "ICML",
+      "year": 2025,
+      "source": "title_screen",
+      "title": "Efficient Bisection Projection to Ensure Neural-Network Solution Feasibility for Optimization over General Set",
+      "site": "https://proceedings.mlr.press/v267/liang25b.html",
+      "pdf": "https://raw.githubusercontent.com/mlresearch/v267/main/assets/liang25b/liang25b.pdf"
+    },
+    {
+      "id": "R12",
+      "venue": "ICLR",
+      "year": 2026,
+      "source": "title_screen",
+      "title": "Pinet: Optimizing hard-constrained neural networks with orthogonal projection layers",
+      "site": "https://proceedings.iclr.cc/paper_files/paper/2026/hash/66ba03db7e50b5db5593fe759527a74f-Abstract-Conference.html",
+      "pdf": "https://proceedings.iclr.cc/paper_files/paper/2026/file/66ba03db7e50b5db5593fe759527a74f-Paper-Conference.pdf"
+    },
+    {
+      "id": "R13",
+      "venue": "ICLR",
+      "year": 2026,
+      "source": "title_screen",
+      "title": "Improving Feasibility via Fast Autoencoder-Based Projections",
+      "site": "https://proceedings.iclr.cc/paper_files/paper/2026/hash/7991a1ef0ff5f56d2e0ac8134dfe68d0-Abstract-Conference.html",
+      "pdf": "https://proceedings.iclr.cc/paper_files/paper/2026/file/7991a1ef0ff5f56d2e0ac8134dfe68d0-Paper-Conference.pdf"
+    },
+    {
+      "id": "R14",
+      "venue": "ICML",
+      "year": 2024,
+      "source": "title_screen",
+      "title": "On PI Controllers for Updating Lagrange Multipliers in Constrained Optimization",
+      "site": "https://proceedings.mlr.press/v235/sohrabi24a.html",
+      "pdf": "https://raw.githubusercontent.com/mlresearch/v235/main/assets/sohrabi24a/sohrabi24a.pdf"
+    },
+    {
+      "id": "R15",
+      "venue": "ICLR",
+      "year": 2026,
+      "source": "full_text_search",
+      "title": "Dual Optimistic Ascent (PI Control) is the Augmented Lagrangian Method in Disguise",
+      "site": "https://proceedings.iclr.cc/paper_files/paper/2026/hash/c66afa3f372ceb9307736004d322d88a-Abstract-Conference.html",
+      "pdf": "https://proceedings.iclr.cc/paper_files/paper/2026/file/c66afa3f372ceb9307736004d322d88a-Paper-Conference.pdf"
+    },
+    {
+      "id": "R16",
+      "venue": "ICLR",
+      "year": 2025,
+      "source": "title_screen",
+      "title": "Metamizer: A Versatile Neural Optimizer for Fast and Accurate Physics Simulations",
+      "site": "https://proceedings.iclr.cc/paper_files/paper/2025/hash/911dd89c81efc624c4e1c39381179505-Abstract-Conference.html",
+      "pdf": "https://proceedings.iclr.cc/paper_files/paper/2025/file/911dd89c81efc624c4e1c39381179505-Paper-Conference.pdf"
+    },
+    {
+      "id": "R17",
+      "venue": "ICLR",
+      "year": 2026,
+      "source": "title_screen",
+      "title": "FlowSymm: Physics–Aware, Symmetry–Preserving Graph Attention for Network Flow Completion",
+      "site": "https://proceedings.iclr.cc/paper_files/paper/2026/hash/12ffe4499085e9a51beb02441212e26b-Abstract-Conference.html",
+      "pdf": "https://proceedings.iclr.cc/paper_files/paper/2026/file/12ffe4499085e9a51beb02441212e26b-Paper-Conference.pdf"
+    },
+    {
+      "id": "R18",
+      "venue": "ICLR",
+      "year": 2026,
+      "source": "title_screen",
+      "title": "$\\mu$LO: Compute-Efficient Meta-Generalization of Learned Optimizers",
+      "site": "https://proceedings.iclr.cc/paper_files/paper/2026/hash/66fdfe692a360dfbad1fba32f64694da-Abstract-Conference.html",
+      "pdf": "https://proceedings.iclr.cc/paper_files/paper/2026/file/66fdfe692a360dfbad1fba32f64694da-Paper-Conference.pdf"
+    },
+    {
+      "id": "R19",
+      "venue": "ICML",
+      "year": 2025,
+      "source": "title_screen",
+      "title": "A Generalization Result for Convergence in Learning-to-Optimize",
+      "site": "https://proceedings.mlr.press/v267/sucker25a.html",
+      "pdf": "https://raw.githubusercontent.com/mlresearch/v267/main/assets/sucker25a/sucker25a.pdf"
+    },
+    {
+      "id": "R20",
+      "venue": "ICLR",
+      "year": 2024,
+      "source": "title_screen",
+      "title": "A Primal-Dual Approach to Solving Variational Inequalities with General Constraints",
+      "site": "https://proceedings.iclr.cc/paper_files/paper/2024/hash/84f0c11aaea1375294cfa3ab0dade18b-Abstract-Conference.html",
+      "pdf": "https://proceedings.iclr.cc/paper_files/paper/2024/file/84f0c11aaea1375294cfa3ab0dade18b-Paper-Conference.pdf"
+    }
+  ]
+}

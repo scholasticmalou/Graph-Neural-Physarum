@@ -1,0 +1,93 @@
+{
+  "linear-synthetic": {
+    "script": "experiments/run_genfp.py",
+    "output_flag": "--out-dir",
+    "defaults": ["--domain", "linear", "--suite", "synthetic"],
+    "description": "Unified GenFP: train on synthetic linear graphs and evaluate ID and size OOD."
+  },
+  "sndlib-transfer": {
+    "script": "experiments/run_genfp.py",
+    "output_flag": "--out-dir",
+    "defaults": ["--domain", "linear", "--suite", "sndlib"],
+    "description": "Unified GenFP: frozen linear weights on SNDlib."
+  },
+  "ieee-transfer": {
+    "script": "experiments/run_genfp.py",
+    "output_flag": "--out-dir",
+    "defaults": ["--domain", "linear", "--suite", "ieee"],
+    "description": "Unified GenFP: frozen linear weights on IEEE topology proxies."
+  },
+  "tokyo-transfer": {
+    "script": "experiments/run_genfp.py",
+    "output_flag": "--out-dir",
+    "defaults": ["--domain", "linear", "--suite", "tokyo"],
+    "description": "Unified GenFP: frozen linear weights on the Tokyo geographic case."
+  },
+  "water-synthetic-hanoi": {
+    "script": "experiments/run_genfp.py",
+    "output_flag": "--out-dir",
+    "defaults": ["--domain", "water", "--suite", "synthetic", "--with-hanoi"],
+    "description": "Unified GenFP: train on synthetic water graphs; evaluate ID, size OOD, and frozen transfer to Hanoi."
+  },
+  "water-real": {
+    "script": "experiments/run_genfp.py",
+    "output_flag": "--out-dir",
+    "defaults": ["--domain", "water", "--suite", "water-real"],
+    "description": "Unified GenFP: frozen water weights on five real water networks."
+  },
+  "legacy-linear-synthetic": {
+    "script": "scripts/run_phase2_3_unified.py",
+    "output_flag": "--out_dir",
+    "defaults": [
+      "--stage",
+      "eval_synth"
+    ],
+    "description": "Synthetic linear comparison and size OOD (legacy protocol)."
+  },
+  "legacy-sndlib-transfer": {
+    "script": "scripts/run_phase2_5a_sndlib26.py",
+    "output_flag": "--out_dir",
+    "description": "Frozen synthetic-to-SNDlib transfer."
+  },
+  "legacy-ieee-transfer": {
+    "script": "scripts/run_phase2_5d_ieee.py",
+    "output_flag": "--out_dir",
+    "description": "Frozen transfer to linear IEEE topology proxies."
+  },
+  "legacy-tokyo-transfer": {
+    "script": "scripts/run_phase3b_tokyo.py",
+    "output_flag": "--out_dir",
+    "description": "Tokyo geographic linear case."
+  },
+  "legacy-water-synthetic-hanoi": {
+    "script": "scripts/run_phase2_4_hanoi.py",
+    "output_flag": "--out_dir",
+    "description": "Synthetic water comparison and Hanoi case (legacy protocol)."
+  },
+  "legacy-water-real": {
+    "script": "scripts/run_phase2_5c_multi_wdn.py",
+    "output_flag": "--out_dir",
+    "description": "Frozen transfer to five real water networks."
+  },
+  "shared-graph-training": {
+    "script": "scripts/train_phase_b.py",
+    "output_flag": "--output-dir",
+    "description": "Reproduce historical graph-scale training from its frozen manifest."
+  },
+  "shared-graph-timing": {
+    "script": "scripts/evaluate_phase_b.py",
+    "output_flag": "--output",
+    "output_file": "phase_b_gate.json",
+    "description": "Reproduce the internal paired timing gate; not an external hard-deadline test."
+  },
+  "symbolic-control": {
+    "script": "scripts/run_phase3a_mechanism.py",
+    "output_flag": "--out_dir",
+    "description": "Controlled comparison of the original symbolic rule."
+  },
+  "pgmm-pilot": {
+    "script": "scripts/run_pgmm_comparison.py",
+    "output_flag": "--out-dir",
+    "description": "Non-learning solver timing pilot (not a main learning baseline)."
+  }
+}

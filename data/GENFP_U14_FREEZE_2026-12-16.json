@@ -1,0 +1,89 @@
+{
+  "version": "U14.1",
+  "model_package": "e1127474d7650fb0835eec5af6f6aa2fc449a502c4fe51021e96045a8c9bb0b8",
+  "models": {
+    "genfp_shared_seed0.pt": {
+      "sha256": "652a3e6504e30d2358982842a3d03d0e36b269763456d4ef8009b4947e1bd976",
+      "parameters": 25800,
+      "tensors": 63,
+      "fingerprint": "3140d19fceebbdf8d1555b970fe5296065ec59ad9f0f3f9c991f37965133a2a8",
+      "schema": "genfp.shared.v1",
+      "config": {
+        "field_coordinates": "shared",
+        "local_execution": true,
+        "width": 32,
+        "layers": 2,
+        "dtype": "torch.float64"
+      },
+      "seed": 0,
+      "sources": {
+        "U3": "0d2729355891be79ea5b35765610a888f814561f5be64abe7d3fa6a29c8e3e98",
+        "U10": "82c1b92075117e24d22b5c109f29299ae165aa507c08d3e77890f0087174d334"
+      },
+      "weights_sha256": "8c41c4d9dae3a31506cddc7d61d8d83637d7da1698b890d9e6003e7f2c884193"
+    },
+    "genfp_shared_seed1.pt": {
+      "sha256": "11ed919c6c085071c572afe688fef8a23a6c43bac73559e6922a45f28c561f77",
+      "parameters": 25800,
+      "tensors": 63,
+      "fingerprint": "7c1e5d738804532bbc24c05f49d2d89a098f7c3c9101ec37c7cd093819bde719",
+      "schema": "genfp.shared.v1",
+      "config": {
+        "field_coordinates": "shared",
+        "local_execution": true,
+        "width": 32,
+        "layers": 2,
+        "dtype": "torch.float64"
+      },
+      "seed": 1,
+      "sources": {
+        "U3": "f98632d315437fba50127dbbd9a265cf77715e335d0700b1d21ccd56b98d214e",
+        "U10": "fc895fcd71e6f0b8ffbf753942c9c0c346b59b8dc10918037462dc7769b9c59f"
+      },
+      "weights_sha256": "a32bdce4493b81b50f28f1c14c684fba41a148fe91ccdb69ee28fcfa8dcc366c"
+    }
+  },
+  "groups": {
+    "records": 60,
+    "group_counts": {
+      "development": 38,
+      "quarantine": 9,
+      "candidate": 2
+    }
+  },
+  "evaluation_enabled": false,
+  "extensions_enabled": false,
+  "order": [
+    "four_domain_comparisons",
+    "N-1",
+    "multi-demand"
+  ],
+  "inputs": {
+    "GENFP_SOURCE_INVENTORY_2026-12-16.csv": "fb3da7963eb0d0d2a1975da47bc5978ad9e3583be11a15d9afddab801b2e5d60",
+    "intake.json": "d82d9f4f19666c75935d1e0b21ebb3d7746fc85bbd85b7f1e32dd5cec0b22c09",
+    "sources.json": "ee6f104bc71efdc41cf531ab7858291780eb885df6d9959c663d1f8d505c6a08",
+    "report.json": "bfb25f771756cc4c9156054a922c1f40dd2a4d842ae62bb155e28c758fbd6db9",
+    "GENFP_U14_TRANSFER_2026-12-16.md": "abd8e34bb8dbdeb039fc090f5f6a0fd26eb61aef405ac4e72b76f6203ab0ac0a",
+    "GENFP_U14_FADU_2026-12-16.md": "fe4f8b4d98ca4ed0e3eea74a38124218003e3b477cea6ce4f7469dcf8ef7a860"
+  },
+  "fadu": {
+    "chains": 295,
+    "target_chains": 112,
+    "failed_chains": 2,
+    "failed_rows_zero_based": [
+      [
+        324
+      ],
+      [
+        393,
+        394,
+        395,
+        396
+      ]
+    ],
+    "eligible_segments": 191,
+    "deficit_segments": 5,
+    "targets_zero_hd": 0
+  },
+  "split_sha256": "42aff5911cc5fe4623ace1060a53ab91e8546354f6c8072ec42d8766428032ff"
+}

@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GenFP · 当前框架与组件状态 | X27</title>
+<style>
+:root{
+  --paper:#f4f6f5;--ink:#152f37;--text:#26414a;--muted:#50636a;--line:#ccd9d8;--grid:#e5edeb;
+  --teal:#116a5c;--mint:#e5f3ee;--blue:#27567e;--ice:#ebf3fa;--rust:#9e4121;--apricot:#fcf0e7;
+  --dim:#58666e;--fog:#f1f4f5;--math:"Cambria Math",Cambria,Georgia,"Microsoft YaHei",serif;
+  --sans:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","PingFang SC",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:58px}
+body{margin:0;background:var(--paper);font:15px/1.58 var(--sans);letter-spacing:0;color:var(--text);font-variant-numeric:tabular-nums}
+nav{position:sticky;top:0;z-index:10;background:var(--ink);color:white}
+nav>div{max-width:1120px;margin:auto;padding:0 30px;display:flex;align-items:stretch;overflow:auto;scrollbar-width:thin}
+nav b,nav a{display:flex;align-items:center;white-space:nowrap;height:50px;padding:0 15px;font-size:14px;color:#e3edec;text-decoration:none}
+nav b{color:white;font-weight:700;font-size:19px;padding:0 23px 0 12px}
+nav a[aria-current],nav a:hover{background:#24464c;color:white;box-shadow:inset 0 -3px #7fdbbc}
+nav .pdf{margin-left:auto;color:#abebd6}
+nav select{display:none}
+@media screen and (max-width:956px){
+ nav a[href^="#"]{display:none}
+ nav>div{justify-content:space-between;align-items:center;gap:5px}
+ nav b,nav a.pdf{padding:0;margin:0;font-size:15px}
+ nav select{display:block;min-width:0;font:600 14px var(--sans);background:#25464c;color:white;padding:6px 8px;border:1px solid #618387;border-radius:4px}
+}
+@media screen and (max-width:767px){
+ .demo :is(th,td):last-child,.line-desc{display:none}
+ table.demo :is(th,td){padding:8px 2px;font-size:12.5px;white-space:normal}
+ .demo th span{display:none}
+ .demo th::after{content:attr(data-short)}
+ .demo th:first-child{min-width:29px}
+ .demo th:nth-child(7){min-width:38px}
+}
+a{color:var(--blue);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ca7626;outline-offset:3px}
+main{max-width:1120px;margin:auto;background:white}
+.sheet{display:flex;flex-direction:column;position:relative;border-top:4px solid var(--teal);min-height:790px;padding:23px 42px 18px;gap:15px}
+.sheet+ .sheet{border-top:1px solid #97b6b0}
+h1,h2,h3,p,figure,ul{margin:0}
+h1,h2,h3,strong,b,th{color:var(--ink);font-weight:650}
+h1,h2{font-size:29px;line-height:1.33;margin:6px 0}
+h3{font-size:17px;line-height:1.45}
+h3 .sub{font-weight:400;font-size:13px;float:right;margin-top:3px}
+pre,code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.97em}
+.math,.eq{font-family:var(--math);color:var(--ink)}
+.math{font-size:1.1em;line-height:1}
+sub,sup{line-height:0;font-size:.73em}
+.dek{font-size:15px;line-height:1.6;color:var(--muted)}
+.kick,.foot,.keys,.row{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.kick,.foot,.sub,.source,.keys,.note,.tiny{font-size:13px;line-height:1.55;color:var(--muted)}
+.kick{font-size:13px;font-weight:650}
+.kick strong{color:var(--teal)}
+.kick i{font:600 12px/1.3 Consolas,monospace;background:var(--mint);color:var(--teal);padding:3px 6px;margin-right:10px}
+.foot{margin-top:auto;border-top:1px solid var(--line);padding:11px 0 1px;font-size:12px;gap:8px}
+.foot .refs{display:flex;flex-wrap:wrap;gap:5px 15px}
+.foot a{color:var(--muted)}
+.foot b{white-space:nowrap;font-weight:600;color:var(--teal)}
+.kicker{color:var(--teal);font-size:13px;font-weight:700}
+.teal,.win{color:var(--teal)}.rust,.risk{color:var(--rust)}.blue{color:var(--blue)}
+.keys{gap:17px;justify-content:flex-start;flex-wrap:wrap}
+.keys>span{display:inline-flex;align-items:center;gap:6px}
+.keys>span:before{content:"";width:10px;height:10px;background:currentColor;border-radius:2px}
+.split,.triple,.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.triple{grid-template-columns:repeat(3,minmax(0,1fr));gap:19px}
+.block{padding-top:10px;border-top:2px solid var(--line)}
+.block h3{margin-bottom:6px}
+.block p+p{margin-top:6px}
+.block p{font-size:14px;line-height:1.66}
+.block h3 span{font-size:14px;margin-right:8px;color:var(--teal)}
+.rule{border-left:4px solid var(--teal);background:var(--mint);padding:12px 17px;color:#163f38;font-size:15px;line-height:1.6}
+.rule.warn{border-color:var(--rust);background:var(--apricot);color:#643522}
+.rule.info{border-color:var(--blue);background:var(--ice);color:#224863}
+.status{display:inline-block;font-size:13px;font-weight:650;white-space:nowrap;padding:2px 7px;border-radius:3px;color:var(--teal);background:var(--mint);line-height:1.5}
+.s2{color:var(--blue);background:var(--ice)}
+.s3{color:var(--rust);background:var(--apricot)}
+.s4{color:var(--dim);background:var(--fog)}
+table{border-spacing:0;border-collapse:collapse;width:100%;font-size:14px;line-height:1.48;color:var(--text)}
+th,td{text-align:left;vertical-align:middle;border-bottom:1px solid var(--grid);padding:9px 11px;overflow-wrap:anywhere}
+th{color:#43585e;background:#eff4f3;font-size:13px;font-weight:650;border-bottom:1px solid var(--line)}
+td:first-child{font-weight:650;color:var(--ink)}
+tr.selected{background:#e9f5f1}
+tr.alt{background:#f1f6fb}
+tr.muted td{color:var(--muted)}
+.dense :is(td,th){padding:7px 9px}
+.wide :is(td,th){padding:11px 10px}
+td b{font-weight:650}
+td .sub{display:block;font-size:12.5px;margin-top:2px}
+.num :is(td,th):not(:first-child),.right{text-align:right}
+.num td:not(:first-child){white-space:nowrap}
+.frame h3{margin-bottom:8px}
+.eq{font-size:20px;line-height:1.48}
+.label-line{display:flex;align-items:baseline;justify-content:space-between;gap:13px;margin-bottom:9px}
+.linear{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px}
+.linear>div{padding:13px 12px;border-top:3px solid var(--teal);background:var(--mint);position:relative}
+.linear>div:not(:last-child):after{position:absolute;content:"→";top:calc(50% - 16px);left:calc(100% + 3px);font-size:21px;color:#62837f;font-family:var(--math)}
+.linear .phys{border-color:var(--blue);background:var(--ice)}
+.linear .future{border-color:var(--rust);background:var(--apricot)}
+.linear strong{display:block;font-size:16px;line-height:1.45}
+.linear p{font-size:13.5px;line-height:1.5;margin-top:5px}
+.loopback{color:var(--teal);border:1px solid #7ca69c;border-top:none;margin:0 6%;font-size:13px;font-weight:600;text-align:center;padding:5px 5px 7px}
+.flow{display:block;width:100%;height:auto}
+.flow text{font-family:var(--sans);fill:var(--ink);font-variant-numeric:tabular-nums}
+.flow .body{font-size:14px;fill:#314952}
+.flow .head{font-size:16px;font-weight:bold}
+.flow .id{font-size:12px;font-weight:700}
+.flow .feedback{font-size:14px;fill:var(--teal);font-weight:650}
+.flow .wire{fill:none;stroke:#58736f;stroke-width:1.7;marker-end:url(#arrow)}
+.flow .return{stroke:#136e62;stroke-dasharray:6 5;marker-end:url(#arrRet)}
+.compactFlow{display:none}
+.caption{margin-top:7px;color:var(--muted);font-size:13px}
+.stat{display:block;font:650 25px/1.25 var(--sans);color:var(--teal);margin:1px 0 7px}
+.counters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:0}
+.counters>div{border-top:1px solid var(--line);padding-top:9px}
+.counters p{font-size:13.5px;line-height:1.55}
+.band{display:flex;width:100%;height:28px;background:var(--grid);overflow:hidden}
+.band i{display:block;height:100%;border-right:1px solid white}
+.band i:last-child{border-right:0}
+.controls{display:flex;align-items:center;gap:26px;padding:10px 0 12px;border-bottom:1px solid var(--line)}
+.controls label{font-size:14px;font-weight:600;display:flex;align-items:center;gap:12px;flex:1}
+.controls output{font-weight:bold;color:var(--teal);min-width:45px}
+input[type=range]{accent-color:var(--teal);flex:1;min-width:54px}
+button{padding:3px 8px;border:0;background:transparent;cursor:pointer;font:600 14px var(--sans);color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.bars{width:33%}
+.track{position:relative;height:13px;background:#e8efee;min-width:112px}
+.track .axis{position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid #6b827f}
+.track .segment{position:absolute;height:100%;background:var(--teal)}
+.tight{gap:12px}
+.tagline{display:flex;align-items:center;gap:12px}
+.inventory th:first-child{width:11%}
+.domains th:first-child{width:11%}
+.domains th:nth-child(2){width:19%}
+.domains th:nth-child(3){width:34%}
+.decisions th:first-child{width:11%}
+.decisions th:nth-child(2){width:23%}
+.weights th:nth-child(2){width:7%}
+.weights th:nth-child(4){width:16%}
+#evidence .split figure svg{height:132px;display:block}
+#evidence .num :is(th,td){padding-block:6px}
+#overview .inventory :is(th,td){padding-block:9px}
+.deep{border-top:1px solid var(--line);padding-top:8px}
+.deep summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--blue)}
+.deep .split{margin:12px 0 2px}
+.deep section{padding:12px 15px;background:var(--paper);font-size:14px}
+.deep p{margin-top:6px}
+.deep h3{font-size:15px}
+#flow{gap:10px}
+.inventory th:nth-child(2){width:36%}
+.inventory th:nth-child(3){width:53%}
+.split.notes{gap:28px}
+.print-only{display:none}
+@media screen and (max-width:1023px){
+.sheet{padding:22px 25px}
+nav>div{padding:0 14px}
+nav b,nav a{padding:0 11px}
+.linear{gap:21px}
+.linear>div{padding:11px 8px}
+.linear>div:not(:last-child):after{left:100%}
+h1,h2{font-size:26px}
+}
+@media screen and (max-width:810px){
+.sheet{padding:20px 19px 17px;gap:17px;min-height:0}
+.split,.triple,.duo{grid-template-columns:1fr;gap:15px}
+.counters{gap:12px}
+.counters .stat{font-size:20px}
+.linear{grid-template-columns:1fr;gap:16px}
+.linear>div{padding:10px 12px}
+.linear>div:not(:last-child):after{top:auto;bottom:-21px;left:50%;font-size:16px;content:"↓"}
+.loopback{margin:auto}
+.flow{display:none}
+.compactFlow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0;gap:8px;list-style:none}
+.compactFlow li{padding:10px 12px;border-left:3px solid var(--line);font-size:14px}
+.compactFlow strong{display:block;margin-bottom:4px}
+.controls{flex-direction:column;gap:11px;align-items:stretch}
+.controls label{gap:8px}
+.controls button{align-self:start}
+.line-only{display:none}
+.foot{display:block}
+.foot b{display:block;margin-top:4px}
+.label-line{display:block}
+.kick{font-size:12px;gap:7px}
+.kick strong{white-space:nowrap}
+h1,h2{font-size:23px}
+h3 .sub{float:none;display:block}
+}
+@media screen and (max-width:680px){
+table.responsive,table.responsive :is(tbody,tr,td){display:block;width:100%}
+table.responsive thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+table.responsive tr{padding:9px 0 11px;border-bottom:1px solid var(--line)}
+table.responsive tr:first-child{border-top:1px solid var(--line)}
+table.responsive td,table.responsive td:not(:first-child){border:0;text-align:left;padding:3px 8px;white-space:normal}
+table.responsive td:first-child{font-size:15.5px}
+table.responsive td:not(:first-child){display:grid;grid-template-columns:94px 1fr;gap:6px;align-items:start}
+table.responsive td:not(:first-child):before{content:attr(data-term);color:var(--muted);font-size:12.5px;line-height:1.6}
+table.responsive td>span.status{width:max-content}
+table.responsive .sub{grid-column:2}
+.compactFlow{grid-template-columns:1fr}
+.counters{grid-template-columns:1fr;gap:8px}
+.counters>div{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:8px}
+.counters .stat{margin:0}
+.foot .refs{gap:5px 11px}
+.keys{gap:7px}
+.keys span{font-size:12px}
+.eq{font-size:18px}
+.kick span:last-child{display:none}
+}
+@page{size:A4 landscape;margin:0}
+@media print{
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+nav,.screen-only,.controls{display:none!important}
+.print-only{display:block}
+main{max-width:none}
+body{background:#fff}
+.sheet,.sheet+ .sheet{margin:0;width:297mm;height:209.6mm;min-height:0;break-after:page;break-inside:avoid;border-top:4px solid var(--teal)}
+.sheet:last-child{break-after:auto}
+a{text-decoration:none;color:inherit}
+}
+</style>
+</head>
+<body>
+<nav aria-label="图册目录"><div><b>GenFP</b><select aria-label="图册章节" id="contents"><option value="overview">01　总览</option><option value="flow">02　一步数据流</option><option value="example">03　四边示例</option><option value="weights">04　参数与学习</option><option value="evidence">05　合成验收</option><option value="mixed">06　混合边界</option><option value="domains">07　四域进展</option><option value="next">08　待办与取舍</option></select><a href="#overview">总览</a><a href="#flow">一步数据流</a><a href="#example">四边示例</a><a href="#weights">参数与学习</a><a href="#evidence">合成验收</a><a href="#mixed">混合边界</a><a href="#domains">四域进展</a><a href="#next">待办与取舍</a><a class="pdf" href="genfp_architecture_x27.pdf">PDF ↗</a></div></nav>
+<main>
+
+<section id="overview" class="sheet tight">
+<header><div class="kick"><strong><i>01 / 08</i>GenFP　框架总览</strong><span>研究快照　2026.12.16　/　P2-X27</span></div><h1>GenFP 现在是什么？</h1><p class="dek">研究对象是一条神经适应律。环境边界影响分配倾向，局部功能反馈调节这种倾向，使路径能在有限资源下协作。</p></header>
+<div class="rule"><strong>当前判断：</strong>固定的是物理反馈、神经提议、预算执行与再平衡的闭环。微血管 B04 已通过合成联合验收，仍需优化混合边界下的提议；四个物理域尚未使用完全相同的读出或权重。</div>
+<div class="frame">
+<div class="label-line"><h3>四域对齐的理论闭环</h3><span class="sub">材料在给定候选连接上重分配，形成加权结构</span></div>
+<div class="linear" aria-label="共同更新闭环">
+<div class="phys"><strong>01　任务与材料</strong><p>拓扑、边界、负载、功能要求和可用材料 x</p></div>
+<div class="phys"><strong>02　物理平衡</strong><p>由当前材料求压流或温度，读取局部余量</p></div>
+<div><strong>03　神经适应</strong><p>结合物理反馈和记忆，产生分配提议</p></div>
+<div><strong>04　协调与执行</strong><p>调整材料去向和幅度，满足预算与边界</p></div>
+<div class="phys"><strong>05　重解与交付</strong><p>用新状态核验功能与代价，记录恢复过程</p></div>
+</div>
+<div class="loopback">未到交付时刻：新材料与内部记忆进入下一步，已学权重保持不变</div>
+</div>
+<table class="responsive inventory wide"><thead><tr><th scope="col">状态</th><th scope="col">现有内容</th><th scope="col">现在怎样处理</th></tr></thead><tbody>
+<tr><td data-term="状态"><span class="status s1">已固定</span></td><td data-term="现有内容">材料份额与上下界、物理平衡接口、有限步闭环</td><td data-term="现在怎样处理">保留。总量有限使分配相互制约；路径可共同供料，不把用户定义为对手。</td></tr>
+<tr><td data-term="状态"><span class="status s2">当前候选</span></td><td data-term="现有内容">微血管：单骨架、双提议、全局切线、B04</td><td data-term="现在怎样处理">保持优先选 B04，完整图末态另看 B20。两档共享同一对神经权重。</td></tr>
+<tr><td data-term="状态"><span class="status s3">待优化</span></td><td data-term="现有内容">混合边界 M 的提议方向与协调后的风险使用</td><td data-term="现在怎样处理">先看提议能否降耗，再看能降耗的方向为何未被选中。</td></tr>
+<tr><td data-term="状态"><span class="status s4">待实现</span></td><td data-term="现有内容">热网神经策略、统一入口、外部对照适配</td><td data-term="现在怎样处理">区分尚未实现、已做先导和待授权终考。热网目前只到物理验证。</td></tr></tbody></table>
+<div class="triple">
+<div class="block"><h3>结构形成</h3><p>局部输运刺激使路径强化或削弱，这是仿生对应。</p></div>
+<div class="block"><h3>受损恢复</h3><p>供给任务逐一检查服务缺口，另报全局代价。</p></div>
+<div class="block"><h3>持续再适应</h3><p>单次切换已有先导；连续事件与长期保持待研究。</p></div>
+</div>
+<footer class="foot"><div class="refs">依据<a href="../GENFP_RESEARCH_OUTLINE_2026-12-15.md">研究大纲</a><a href="../theory/GENFP_RESEARCH_RECONSTRUCTION_2026-12-09.md">问题与理论</a><a href="../method/GENFP_READAPTATION_STATUS_2026-12-11.md">方法记录</a><a href="../../results/GENFP_MICRO_RETREAT_2026-12-16.md">X27 报告</a></div><b>总览　/　01</b></footer>
+</section>
+
+<section id="flow" class="sheet tight">
+<header><div class="kick"><strong><i>02 / 08</i>GenFP　微血管 · X27 / B04</strong><span>研究快照　2026.12.16　/　P2-X27</span></div><h2>一次更新里，物理求解和神经网络各做什么？</h2><p class="dek">同一张网络先产生两份提议，再决定采纳多少、具体给哪些管、最后实际走多远。每步只写一次 GRU。</p></header>
+<div class="keys"><span class="blue">物理状态与响应</span><span class="teal">神经表征与读出</span><span class="rust">确定性材料分配</span><b class="sub">依编号阅读　01 → 12</b></div>
+<figure><svg class="flow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1036 440" role="img" aria-labelledby="flow-title flow-desc">
+<title id="flow-title">微血管 X27 单次材料更新数据流</title><desc id="flow-desc">解当前物理场，由材料 x 和给定边界求解，节点压力 P、管流 Q、压降。编码功能状态，局部灌注余量与双向路径，另算四维全局服务摘要。更新一次神经记忆，两层 GNN，叠加全局广播，标准 GRU 写入 32 维边状态。提出两份可行分配，共享提议 s、边界条件提议 f，同一隐态，两次 BoxSoftmax。预演两份提议，固定当前算子，回代两列，估计各目标在 s、f 下的流量。定位脆弱对象，选出低余量与失灌目标，转置回代归因，标准化得 u。决定配额与排序，采纳头给 θ，逐管头给 c，物理门 w 只削弱 u：ℓ = wu + c。双侧定额结算，按 ℓ 选择增减料的位置，双侧守恒，得到拟议材料 p。预演正式落点，按 p − x 再回代一列，估计重排后的最差灌注余量。决定实际执行比例，执行头读余量、趋势和误差，输出全图标量 α，非机械缩步。执行这笔材料交换，y = x + α (p − x)，沿当前材料到拟议点的线段。记录对下一步的预期，保存 y 处预计流量及当前余量，下一次重解后比较同一目标管</desc>
+<defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path fill="#58736f" d="M0 0L6 3L0 6Z"/></marker><marker id="arrRet" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path fill="#136e62" d="M0 0L6 3L0 6Z"/></marker></defs>
+<g transform="translate(24 4)"><rect width="226" height="106" rx="5" fill="#ebf3fa"/><rect width="4" height="106" rx="2" fill="#27567e"/><text x="14" y="27" class="id" style="fill:#27567e">01</text><text x="39" y="28" class="head">解当前物理场</text><text x="14" y="58" class="body">由材料 x 和给定边界求解</text><text x="14" y="82" class="body">节点压力 P、管流 Q、压降</text></g>
+<g transform="translate(280 4)"><rect width="226" height="106" rx="5" fill="#ebf3fa"/><rect width="4" height="106" rx="2" fill="#27567e"/><text x="14" y="27" class="id" style="fill:#27567e">02</text><text x="39" y="28" class="head">编码功能状态</text><text x="14" y="58" class="body">局部灌注余量与双向路径</text><text x="14" y="82" class="body">另算四维全局服务摘要</text></g>
+<g transform="translate(536 4)"><rect width="226" height="106" rx="5" fill="#e5f3ee"/><rect width="4" height="106" rx="2" fill="#116a5c"/><text x="14" y="27" class="id" style="fill:#116a5c">03</text><text x="39" y="28" class="head">更新一次神经记忆</text><text x="14" y="58" class="body">两层 GNN，叠加全局广播</text><text x="14" y="82" class="body">标准 GRU 写入 32 维边状态</text></g>
+<g transform="translate(792 4)"><rect width="226" height="106" rx="5" fill="#e5f3ee"/><rect width="4" height="106" rx="2" fill="#116a5c"/><text x="14" y="27" class="id" style="fill:#116a5c">04</text><text x="39" y="28" class="head">提出两份可行分配</text><text x="14" y="58" class="body">共享提议 s、边界条件提议 f</text><text x="14" y="82" class="body">同一隐态，两次 BoxSoftmax</text></g>
+<g transform="translate(792 140)"><rect width="226" height="106" rx="5" fill="#ebf3fa"/><rect width="4" height="106" rx="2" fill="#27567e"/><text x="14" y="27" class="id" style="fill:#27567e">05</text><text x="39" y="28" class="head">预演两份提议</text><text x="14" y="58" class="body">固定当前算子，回代两列</text><text x="14" y="82" class="body">估计各目标在 s、f 下的流量</text></g>
+<g transform="translate(536 140)"><rect width="226" height="106" rx="5" fill="#ebf3fa"/><rect width="4" height="106" rx="2" fill="#27567e"/><text x="14" y="27" class="id" style="fill:#27567e">06</text><text x="39" y="28" class="head">定位脆弱对象</text><text x="14" y="58" class="body">选出低余量与失灌目标</text><text x="14" y="82" class="body">转置回代归因，标准化得 u</text></g>
+<g transform="translate(280 140)"><rect width="226" height="106" rx="5" fill="#e5f3ee"/><rect width="4" height="106" rx="2" fill="#116a5c"/><text x="14" y="27" class="id" style="fill:#116a5c">07</text><text x="39" y="28" class="head">决定配额与排序</text><text x="14" y="58" class="body">采纳头给 θ，逐管头给 c</text><text x="14" y="82" class="body">物理门 w 只削弱 u：ℓ = wu + c</text></g>
+<g transform="translate(24 140)"><rect width="226" height="106" rx="5" fill="#fcf0e7"/><rect width="4" height="106" rx="2" fill="#9e4121"/><text x="14" y="27" class="id" style="fill:#9e4121">08</text><text x="39" y="28" class="head">双侧定额结算</text><text x="14" y="58" class="body">按 ℓ 选择增减料的位置</text><text x="14" y="82" class="body">双侧守恒，得到拟议材料 p</text></g>
+<g transform="translate(24 276)"><rect width="226" height="106" rx="5" fill="#ebf3fa"/><rect width="4" height="106" rx="2" fill="#27567e"/><text x="14" y="27" class="id" style="fill:#27567e">09</text><text x="39" y="28" class="head">预演正式落点</text><text x="14" y="58" class="body">按 p − x 再回代一列</text><text x="14" y="82" class="body">估计重排后的最差灌注余量</text></g>
+<g transform="translate(280 276)"><rect width="226" height="106" rx="5" fill="#e5f3ee"/><rect width="4" height="106" rx="2" fill="#116a5c"/><text x="14" y="27" class="id" style="fill:#116a5c">10</text><text x="39" y="28" class="head">决定实际执行比例</text><text x="14" y="58" class="body">执行头读余量、趋势和误差</text><text x="14" y="82" class="body">输出全图标量 α，非机械缩步</text></g>
+<g transform="translate(536 276)"><rect width="226" height="106" rx="5" fill="#fcf0e7"/><rect width="4" height="106" rx="2" fill="#9e4121"/><text x="14" y="27" class="id" style="fill:#9e4121">11</text><text x="39" y="28" class="head">执行这笔材料交换</text><text x="14" y="58" class="body">y = x + α (p − x)</text><text x="14" y="82" class="body">沿当前材料到拟议点的线段</text></g>
+<g transform="translate(792 276)"><rect width="226" height="106" rx="5" fill="#ebf3fa"/><rect width="4" height="106" rx="2" fill="#27567e"/><text x="14" y="27" class="id" style="fill:#27567e">12</text><text x="39" y="28" class="head">记录对下一步的预期</text><text x="14" y="58" class="body">保存 y 处预计流量及当前余量</text><text x="14" y="82" class="body">下一次重解后比较同一目标管</text></g>
+<path class="wire" d="M251 57h23"/><path class="wire" d="M507 57h23"/><path class="wire" d="M763 57h23"/><path class="wire" d="M905 111v24"/><path class="wire" d="M791 193h-23"/><path class="wire" d="M535 193h-23"/><path class="wire" d="M279 193h-23"/><path class="wire" d="M137 247v24"/><path class="wire" d="M251 329h23"/><path class="wire" d="M507 329h23"/><path class="wire" d="M763 329h23"/><path class="wire return" d="M905 384V415H8V57H19"/>
+<rect x="207" y="397" width="654" height="36" fill="white"/><text class="feedback" x="534" y="420" text-anchor="middle">下一拍：令 x ← y，继承边隐态，比较真实流量与预演，再决定下一笔交换</text></svg><ol class="compactFlow"><li style="background:#ebf3fa;border-color:#27567e"><strong>01　解当前物理场</strong>由材料 x 和给定边界求解；节点压力 P、管流 Q、压降</li><li style="background:#ebf3fa;border-color:#27567e"><strong>02　编码功能状态</strong>局部灌注余量与双向路径；另算四维全局服务摘要</li><li style="background:#e5f3ee;border-color:#116a5c"><strong>03　更新一次神经记忆</strong>两层 GNN，叠加全局广播；标准 GRU 写入 32 维边状态</li><li style="background:#e5f3ee;border-color:#116a5c"><strong>04　提出两份可行分配</strong>共享提议 s、边界条件提议 f；同一隐态，两次 BoxSoftmax</li><li style="background:#ebf3fa;border-color:#27567e"><strong>05　预演两份提议</strong>固定当前算子，回代两列；估计各目标在 s、f 下的流量</li><li style="background:#ebf3fa;border-color:#27567e"><strong>06　定位脆弱对象</strong>选出低余量与失灌目标；转置回代归因，标准化得 u</li><li style="background:#e5f3ee;border-color:#116a5c"><strong>07　决定配额与排序</strong>采纳头给 θ，逐管头给 c；物理门 w 只削弱 u：ℓ = wu + c</li><li style="background:#fcf0e7;border-color:#9e4121"><strong>08　双侧定额结算</strong>按 ℓ 选择增减料的位置；双侧守恒，得到拟议材料 p</li><li style="background:#ebf3fa;border-color:#27567e"><strong>09　预演正式落点</strong>按 p − x 再回代一列；估计重排后的最差灌注余量</li><li style="background:#e5f3ee;border-color:#116a5c"><strong>10　决定实际执行比例</strong>执行头读余量、趋势和误差；输出全图标量 α，非机械缩步</li><li style="background:#fcf0e7;border-color:#9e4121"><strong>11　执行这笔材料交换</strong>y = x + α (p − x)；沿当前材料到拟议点的线段</li><li style="background:#ebf3fa;border-color:#27567e"><strong>12　记录对下一步的预期</strong>保存 y 处预计流量及当前余量；下一次重解后比较同一目标管</li></ol></figure>
+<div class="triple">
+<div class="block"><h3>同一骨架，两种倾向</h3><p>s 是共享读出，f 在其上叠加受边界与局部状态调节的分量。两者都没有安全保证。</p></div>
+<div class="block"><h3>共用分解，四列回代</h3><p>两份提议用两列正向，路径归因用一列转置，正式落点再用一列正向。全程不读真实未来。</p></div>
+<div class="block"><h3>15 次更新，16 次平衡</h3><p>包含初态与末态。每次更新另有一次当前算子分解。计的是优化步，不是物理时间。</p></div>
+</div>
+<details class="screen-only deep"><summary>局部刺激、全局服务和风险归因怎样配合？</summary>
+<div class="split">
+<section><h3>神经提议之前：局部位置和整体紧迫度</h3>
+<p>目标管 i 的余量为 m<sub>i</sub> = (|Q<sub>i</sub>| − Q<sub>i</sub><sup>min</sup>) / max(Q<sub>i</sub><sup>min</sup>, 0.1)。当前余量低于 0.02 时产生刺激，从两端沿血流反向和正向投递至相关路径。压力、节点进出流和固定压力掩码也可见。</p>
+<p>另将最差余量按两种尺度压缩，与均值、受压占比组成全局摘要。所有管段在写入 GRU 前收到同一广播；传播到哪些边由逐管信息和路径决定。</p>
+</section>
+<section><h3>两个不同的门：条件读出与显式排序</h3>
+<p>共享分数为 3 tanh(b<sub>e</sub>)，条件分数为 3 tanh(b<sub>e</sub> + β g<sub>e</sub> v<sub>e</sub>)。三个读出共用边隐态，逐管开度 g<sub>e</sub> 由神经网络学习。β 由定压端供、受流量中的较小值除以全图正注入，再乘 2 减 1。非零净输运下，纯定压 D 取 +1，单锚定流 N 取 −1。</p>
+<p>分数分别与 log x 相加并以 BoxSoftmax 投影成 s、f。B04 的 w 在这之后才作用于排序。w 是图级的确定性函数，与条件提议中的逐管 g<sub>e</sub> 不同。</p></section>
+<section><h3>提议之后：先找对象，再归因到路径</h3>
+<p>对当前、s、f 三个场，取各自最弱的两个目标（含并列）及任意场失灌者。用三场最差余量计算平滑风险权重，转置回代把 f 与 s 的预演差分解到各管。按供受两侧分别标准化得到 u。</p>
+<p>修正 c 还读四种连续刺激：紧迫度，以及由紧迫度加权的趋势、前次预演误差和两提议差。它们沿两个方向产生八个路径输入。这里的连续刺激有尾部，区别于提议前的局部刺激。</p></section>
+<section><h3>执行之后：误差与真实历史对齐</h3>
+<p>记 p 处的一阶流量增量为 ΔQ。执行 y = x + α(p − x) 后，留存 Q + αΔQ，下次真实平衡后计算同一管的流量绝对值之差并归一化。趋势也来自同一管相邻两步的余量，不用全图最低值替代。</p>
+<p>首步趋势及误差为零。执行反馈能进入下一拍的分配和执行决策，但不会让当前动作读取未来真值。混合边界的功率方向目前只作诊断。</p></section>
+</div></details>
+<footer class="foot"><div class="refs">依据<a href="../../experiments/extensions/microvascular/genfp_micro_o.py">提议骨架</a><a href="../../experiments/extensions/microvascular/p2_feedback_transfer.py">主循环</a><a href="../../experiments/extensions/microvascular/p2_x17_model.py">读出输入</a><a href="../../experiments/extensions/microvascular/p2_factors_frozen.py">双侧结算</a><a href="../../experiments/extensions/microvascular/p2_retreat.py">B04 实现</a><a href="../../experiments/extensions/microvascular/p2_retreat_gate.py">结构检查</a></div><b>一步数据流　/　02</b></footer>
+</section>
+
+<section id="example" class="sheet tight">
+<header><div class="kick"><strong><i>03 / 08</i>GenFP　控制量与材料守恒</strong><span>研究快照　2026.12.16　/　P2-X27</span></div><h2>三个不同的问题：采纳多少、分到哪里、执行多远</h2><p class="dek">四管算例只演示分配代数。总材料为 100%，所有位置都满足示例盒界；不使用实验样本或物理评分。</p></header>
+<div class="triple">
+<div class="block"><h3><span>θ</span>采纳量</h3><p>从 s 向 f 靠近的总配额。两侧各采纳 θ × TV(s,f)，不等于从当前 x 搬走的材料。</p></div>
+<div class="block"><h3><span>ℓ</span>逐管排序</h3><p>在每一侧按分数分账，得到 p。示例固定四管分数为 ln 9、−ln 9、0、0。</p></div>
+<div class="block"><h3><span>α</span>执行比例</h3><p>从当前材料 x 出发，沿 p − x 走一部分。真实搬量是 α × TV(x,p)。</p></div>
+</div>
+<div>
+<div class="controls">
+<label for="theta">采纳量 θ<input id="theta" type="range" min="0" max="100" step="1" value="50"><output id="thetaVal" for="theta">50%</output></label>
+<label for="alpha">执行比例 α<input id="alpha" type="range" min="0" max="100" step="1" value="60"><output id="alphaVal" for="alpha">60%</output></label>
+<button type="button" id="reset">恢复示例</button>
+</div>
+<div class="print-only note">示例取 θ = 50%，α = 60%。</div>
+<table class="num demo wide"><thead><tr><th scope="col" data-short="管段"><span>管段</span></th><th scope="col" data-short="x"><span>当前 x</span></th><th scope="col" data-short="s"><span>共享 s</span></th><th scope="col" data-short="f"><span>条件 f</span></th><th scope="col" data-short="p"><span>拟议 p</span></th><th scope="col" data-short="y"><span>实际 y</span></th><th scope="col" data-short="增减"><span>增减 / 百分点</span></th><th scope="col">　← 撤料　　加料 →　</th></tr></thead><tbody>
+<tr><td data-term="管段">管 1</td><td data-term="当前 x">25%</td><td data-term="共享 s">25%</td><td data-term="条件 f">35%</td><td data-term="拟议 p"><b id="proposal0">34.0%</b></td><td data-term="实际 y"><b id="actual0">30.4%</b></td><td data-term="增减 / 百分点"><b id="delta0" class="teal">+5.4</b></td><td data-term="　← 撤料　　加料 →　"><div class="track"><i class="axis"></i><i class="segment" id="segment0" style="left:50%;width:13.5%;background:var(--teal)"></i></div></td></tr>
+<tr><td data-term="管段">管 2</td><td data-term="当前 x">35%</td><td data-term="共享 s">25%</td><td data-term="条件 f">35%</td><td data-term="拟议 p"><b id="proposal1">26.0%</b></td><td data-term="实际 y"><b id="actual1">29.6%</b></td><td data-term="增减 / 百分点"><b id="delta1" class="rust">-5.4</b></td><td data-term="　← 撤料　　加料 →　"><div class="track"><i class="axis"></i><i class="segment" id="segment1" style="left:36.5%;width:13.5%;background:var(--rust)"></i></div></td></tr>
+<tr><td data-term="管段">管 3</td><td data-term="当前 x">15%</td><td data-term="共享 s">25%</td><td data-term="条件 f">15%</td><td data-term="拟议 p"><b id="proposal2">20.0%</b></td><td data-term="实际 y"><b id="actual2">18.0%</b></td><td data-term="增减 / 百分点"><b id="delta2" class="teal">+3.0</b></td><td data-term="　← 撤料　　加料 →　"><div class="track"><i class="axis"></i><i class="segment" id="segment2" style="left:50%;width:7.5%;background:var(--teal)"></i></div></td></tr>
+<tr><td data-term="管段">管 4</td><td data-term="当前 x">25%</td><td data-term="共享 s">25%</td><td data-term="条件 f">15%</td><td data-term="拟议 p"><b id="proposal3">20.0%</b></td><td data-term="实际 y"><b id="actual3">22.0%</b></td><td data-term="增减 / 百分点"><b id="delta3" class="rust">-3.0</b></td><td data-term="　← 撤料　　加料 →　"><div class="track"><i class="axis"></i><i class="segment" id="segment3" style="left:42.5%;width:7.5%;background:var(--rust)"></i></div></td></tr></tbody></table>
+<p class="caption">TV(a,b) = ½ Σ |a<sub>e</sub> − b<sub>e</sub>|。增减以百分点计，按供受两侧配平到一位小数。<span class="line-desc">横条中心为零，左右各 20 个百分点。</span></p>
+</div>
+<div class="counters" aria-live="polite">
+<div><b class="stat" id="doseNum">10.0%</b><p>s 到 p 的配额：θ × 20%</p></div>
+<div><b class="stat" id="moveNum">14.0%</b><p>当前 x 到拟议 p 的搬量</p></div>
+<div><b class="stat" id="execNum">8.4%</b><p>从 x 到实际 y 的真实搬量</p></div>
+</div>
+<div class="rule"><strong>为什么不能只留一个比例？</strong> 默认例中，2 号管相对 s 多分到 1 个百分点，但从当前 x 出发却要撤走 5.4 个百分点。采纳从 s 算，执行从 x 算，两种参照点不同。</div>
+<div class="note">结算细节：p<sub>e</sub> = s<sub>e</sub> + (f<sub>e</sub> − s<sub>e</sub>) σ(ℓ<sub>e</sub> − λ<sub>±</sub>)。按 f − s 的正负两侧各求一个水位 λ，使两侧都恰好用完配额。然后 y = x + α (p − x)。</div>
+<footer class="foot"><div class="refs">依据<a href="../theory/GENFP_GLOBAL_FEEDBACK_2026-12-16.md">全局反馈推导</a><a href="../../experiments/extensions/microvascular/p2_factors_frozen.py">双侧结算</a><a href="../../experiments/extensions/microvascular/p2_feedback_transfer.py">主循环</a></div><b>四边示例　/　03</b></footer>
+</section>
+
+<section id="weights" class="sheet tight">
+<header><div class="kick"><strong><i>04 / 08</i>GenFP　训练与参数</strong><span>研究快照　2026.12.16　/　P2-X27</span></div><h2>X27 冻结的是权重，运行时状态仍然在更新</h2><p class="dek">两种子逐张量核对：X22 到 X25 的两个头共有 322 个数值改变；X27 复用 X25 原权重，只改显式排序的使用方式。</p></header>
+<div class="counters">
+<div><b class="stat">27,861</b><p>每份微血管骨架的参数总数，含兼容槽</p></div>
+<div><b class="stat">322　<span class="sub">约 1.16%</span></b><p>X25 只续训采纳与执行头，其他权重不动</p></div>
+<div><b class="stat">0</b><p>X27 新增参数与更新参数均为零</p></div>
+</div>
+<table class="responsive dense weights"><thead><tr><th scope="col">模块与规模</th><th scope="col">参数量</th><th scope="col">实际读入与输出</th><th scope="col">最近的训练状态</th></tr></thead><tbody>
+<tr><td data-term="模块与规模">节点、边与投影</td><td data-term="参数量">2,560</td><td data-term="实际读入与输出">压力、注入、定压标识；材料、流量、压降、功率密度；叠加目标身份、余量与定压位置。</td><td data-term="最近的训练状态">沿用原编码</td></tr>
+<tr><td data-term="模块与规模">路径与全局摘要</td><td data-term="参数量">720</td><td data-term="实际读入与输出">双向路径投影 96；余量最小值两尺度、均值、受压占比经 4→16→32 广播，624。</td><td data-term="最近的训练状态">沿用原权重</td></tr>
+<tr><td data-term="模块与规模">两层 GNN</td><td data-term="参数量">14,592</td><td data-term="实际读入与输出">边与节点两轮消息传递；平均聚合。路径输入先注入，全局服务摘要在 GRU 前加入。</td><td data-term="最近的训练状态">沿用原权重</td></tr>
+<tr><td data-term="模块与规模">边级 GRU</td><td data-term="参数量">6,336</td><td data-term="实际读入与输出">每管 32 维隐态。传给两份提议、逐管修正及下一步，每次决策只写一次。</td><td data-term="最近的训练状态">沿用原权重</td></tr>
+<tr><td data-term="模块与规模">提议读出</td><td data-term="参数量">99</td><td data-term="实际读入与输出">共享、条件增量、逐管开度各 33。条件增量受公开边界量 β 和逐管开度共同控制。</td><td data-term="最近的训练状态">冻结，优先研究</td></tr>
+<tr><td data-term="模块与规模">逐管修正 c</td><td data-term="参数量">832</td><td data-term="实际读入与输出">50→16→1。32 维隐态、4 个刺激、8 个路径信息、6 个局部量；含未经退让的 u。</td><td data-term="最近的训练状态">冻结，B04 保留</td></tr>
+<tr class="selected"><td data-term="模块与规模">采纳头 θ</td><td data-term="参数量">97</td><td data-term="实际读入与输出">4→16→1。读 β、当前最差余量、风险加权的同管趋势与预演误差。</td><td data-term="最近的训练状态">X25 续训，X27 冻结</td></tr>
+<tr class="selected"><td data-term="模块与规模">执行头 α</td><td data-term="参数量">225</td><td data-term="实际读入与输出">12→16→1。读边界、余量、趋势、误差等。拟议 TV 和最大相对步幅两列清零，仍读局部相对位移摘要。</td><td data-term="最近的训练状态">X25 续训，X27 冻结</td></tr>
+<tr class="muted"><td data-term="模块与规模">兼容编码槽</td><td data-term="参数量">2,400</td><td data-term="实际读入与输出">沿用水网扰动编码，微血管合并权重为零。持久闭塞直接改变物理场，不由这组槽输入。</td><td data-term="最近的训练状态">不影响当前输出</td></tr></tbody></table>
+<div class="split notes">
+<div class="block"><h3>训练用监督，推理用反馈</h3><p>X25 走完整 15 步反传。损失惩罚绝对服务缺口，用当前与后续服务状态折扣效率收益。推理不读未来状态，也不把目标梯度喂给策略。</p></div>
+<div class="block"><h3>参数变化不等于信号生效</h3><p>两列清零对应 32 个输入权重。逐步复算 192 次 AdamW 衰减，两种子均与存档完全相等。这些权重虽变化，当前策略仍未直接使用这两个量。</p></div>
+</div>
+<footer class="foot"><div class="refs">依据<a href="../../experiments/extensions/microvascular/p2_adapt.py">训练参数组</a><a href="../../results/GENFP_MICRO_FEEDBACK_ADAPT_2026-12-16.md">X25 续训</a><a href="../../experiments/extensions/microvascular/p2_coordination.py">保持损失</a><a href="../../experiments/extensions/microvascular/p2_x17_model.py">读出输入</a><a href="../../experiments/extensions/microvascular/p2_x15_model.py">执行屏蔽</a></div><b>参数与学习　/　04</b></footer>
+</section>
+
+<section id="evidence" class="sheet tight">
+<header><div class="kick"><strong><i>05 / 08</i>GenFP　微血管 · 固定什么</strong><span>研究快照　2026.12.16　/　P2-X27</span></div><h2>B04 改变了哪一段，为什么保留它？</h2><p class="dek">风险排序会被标准化放大。即使所有目标都充裕，最不紧急的一组里仍有相对最弱者。B04 只减弱排序强度。</p></header>
+<div class="split">
+<div>
+<div class="eq">ℓ<sub>e</sub> = w(m) u<sub>e</sub> + c<sub>e</sub></div>
+<p class="note">m 取全部目标管在当前、共享提议和条件提议中的最差归一化余量。w 是手工固定的平滑强度，不是新学的神经头。</p>
+<p style="margin-top:8px"><strong>B：</strong>先压低显式排序 u，再结算。神经修正 c 始终保留。<br><strong>A：</strong>先按原排序完整结算，再向均匀混合退让。</p>
+</div>
+<figure>
+<svg viewBox="0 0 445 145" width="100%" role="img" aria-label="B04 与 B20 的平滑退让曲线，横轴为最差归一化余量，纵轴为物理分数权重">
+<path d="M39 16V106H413" fill="none" stroke="#839899"/>
+<path d="M72.45 21V106M105.91 21V106M373.55 21V106" fill="none" stroke="#a9b9ba" stroke-dasharray="4 4"/>
+<polyline points="39.00,21.00 41.45,21.00 43.91,21.00 46.36,21.00 48.81,21.00 51.27,21.00 53.72,21.00 56.17,21.00 58.63,21.00 61.08,21.00 63.53,21.00 65.99,21.00 68.44,21.00 70.89,21.00 73.35,21.00 75.80,21.03 78.25,21.09 80.71,21.19 83.16,21.31 85.61,21.47 88.07,21.66 90.52,21.88 92.97,22.13 95.43,22.41 97.88,22.72 100.33,23.05 102.79,23.41 105.24,23.80 107.69,24.22 110.15,24.66 112.60,25.13 115.05,25.62 117.51,26.14 119.96,26.68 122.41,27.24 124.87,27.83 127.32,28.44 129.77,29.07 132.23,29.72 134.68,30.39 137.13,31.08 139.59,31.79 142.04,32.52 144.49,33.27 146.95,34.03 149.40,34.82 151.85,35.62 154.31,36.43 156.76,37.26 159.21,38.11 161.67,38.96 164.12,39.84 166.57,40.72 169.03,41.62 171.48,42.54 173.93,43.46 176.39,44.39 178.84,45.34 181.29,46.29 183.75,47.25 186.20,48.23 188.65,49.21 191.11,50.20 193.56,51.19 196.01,52.19 198.47,53.20 200.92,54.22 203.37,55.24 205.83,56.26 208.28,57.29 210.73,58.32 213.19,59.35 215.64,60.39 218.09,61.42 220.55,62.46 223.00,63.50 225.45,64.54 227.91,65.58 230.36,66.61 232.81,67.65 235.27,68.68 237.72,69.71 240.17,70.74 242.63,71.76 245.08,72.78 247.53,73.80 249.99,74.81 252.44,75.81 254.89,76.80 257.35,77.79 259.80,78.77 262.25,79.75 264.71,80.71 267.16,81.66 269.61,82.61 272.07,83.54 274.52,84.46 276.97,85.38 279.43,86.28 281.88,87.16 284.33,88.04 286.79,88.89 289.24,89.74 291.69,90.57 294.15,91.38 296.60,92.18 299.05,92.97 301.51,93.73 303.96,94.48 306.41,95.21 308.87,95.92 311.32,96.61 313.77,97.28 316.23,97.93 318.68,98.56 321.13,99.17 323.59,99.76 326.04,100.32 328.49,100.86 330.95,101.38 333.40,101.87 335.85,102.34 338.31,102.78 340.76,103.20 343.21,103.59 345.67,103.95 348.12,104.28 350.57,104.59 353.03,104.87 355.48,105.12 357.93,105.34 360.39,105.53 362.84,105.69 365.29,105.81 367.75,105.91 370.20,105.97 372.65,106.00 375.11,106.00 377.56,106.00 380.01,106.00 382.47,106.00 384.92,106.00 387.37,106.00 389.83,106.00 392.28,106.00 394.73,106.00 397.19,106.00 399.64,106.00 402.09,106.00 404.55,106.00 407.00,106.00" fill="none" stroke="#27567e" stroke-width="3.4" stroke-dasharray="7 3"/>
+<polyline points="39.00,21.00 41.45,21.00 43.91,21.00 46.36,21.00 48.81,21.00 51.27,21.00 53.72,21.00 56.17,21.00 58.63,21.00 61.08,21.00 63.53,21.00 65.99,21.00 68.44,21.00 70.89,21.00 73.35,21.18 75.80,23.38 78.25,27.78 80.71,33.96 83.16,41.54 85.61,50.11 88.07,59.26 90.52,68.59 92.97,77.70 95.43,86.19 97.88,93.66 100.33,99.70 102.79,103.92 105.24,105.90 107.69,106.00 110.15,106.00 112.60,106.00 115.05,106.00 117.51,106.00 119.96,106.00 122.41,106.00 124.87,106.00 127.32,106.00 129.77,106.00 132.23,106.00 134.68,106.00 137.13,106.00 139.59,106.00 142.04,106.00 144.49,106.00 146.95,106.00 149.40,106.00 151.85,106.00 154.31,106.00 156.76,106.00 159.21,106.00 161.67,106.00 164.12,106.00 166.57,106.00 169.03,106.00 171.48,106.00 173.93,106.00 176.39,106.00 178.84,106.00 181.29,106.00 183.75,106.00 186.20,106.00 188.65,106.00 191.11,106.00 193.56,106.00 196.01,106.00 198.47,106.00 200.92,106.00 203.37,106.00 205.83,106.00 208.28,106.00 210.73,106.00 213.19,106.00 215.64,106.00 218.09,106.00 220.55,106.00 223.00,106.00 225.45,106.00 227.91,106.00 230.36,106.00 232.81,106.00 235.27,106.00 237.72,106.00 240.17,106.00 242.63,106.00 245.08,106.00 247.53,106.00 249.99,106.00 252.44,106.00 254.89,106.00 257.35,106.00 259.80,106.00 262.25,106.00 264.71,106.00 267.16,106.00 269.61,106.00 272.07,106.00 274.52,106.00 276.97,106.00 279.43,106.00 281.88,106.00 284.33,106.00 286.79,106.00 289.24,106.00 291.69,106.00 294.15,106.00 296.60,106.00 299.05,106.00 301.51,106.00 303.96,106.00 306.41,106.00 308.87,106.00 311.32,106.00 313.77,106.00 316.23,106.00 318.68,106.00 321.13,106.00 323.59,106.00 326.04,106.00 328.49,106.00 330.95,106.00 333.40,106.00 335.85,106.00 338.31,106.00 340.76,106.00 343.21,106.00 345.67,106.00 348.12,106.00 350.57,106.00 353.03,106.00 355.48,106.00 357.93,106.00 360.39,106.00 362.84,106.00 365.29,106.00 367.75,106.00 370.20,106.00 372.65,106.00 375.11,106.00 377.56,106.00 380.01,106.00 382.47,106.00 384.92,106.00 387.37,106.00 389.83,106.00 392.28,106.00 394.73,106.00 397.19,106.00 399.64,106.00 402.09,106.00 404.55,106.00 407.00,106.00" fill="none" stroke="#116a5c" stroke-width="3.2"/>
+<g font-size="12" fill="#50636a"><text x="9" y="12">w</text><text x="20" y="25">1</text><text x="20" y="110">0</text><text x="55" y="127">0.02</text><text x="96" y="127">0.04</text><text x="358" y="127">0.20</text><text x="418" y="110">m</text><text x="193" y="139">最差余量</text></g>
+<g font-size="14" font-weight="600"><text x="118" y="84" fill="#116a5c">B04 紧凑</text><text x="241" y="42" fill="#27567e">B20 平缓</text></g>
+</svg></figure>
+</div>
+<table class="responsive num dense"><thead><tr><th scope="col">方案</th><th scope="col">原组首步 /80</th><th scope="col">四批末态 /224</th><th scope="col">闭塞末态 /446</th><th scope="col">闭塞保持 /446</th><th scope="col">N300 交集 /24</th><th scope="col">对原排序功率</th></tr></thead><tbody>
+<tr><td data-term="方案">X24 机械缩步</td><td data-term="原组首步 /80">77</td><td data-term="四批末态 /224">220</td><td data-term="闭塞末态 /446">402</td><td data-term="闭塞保持 /446">370</td><td data-term="N300 交集 /24">22</td><td data-term="对原排序功率">+0.99%</td></tr>
+<tr><td data-term="方案">X25 原排序</td><td data-term="原组首步 /80">67</td><td data-term="四批末态 /224">220</td><td data-term="闭塞末态 /446">402</td><td data-term="闭塞保持 /446">393</td><td data-term="N300 交集 /24">23</td><td data-term="对原排序功率">基准</td></tr>
+<tr><td data-term="方案">全程均匀</td><td data-term="原组首步 /80">80</td><td data-term="四批末态 /224">173</td><td data-term="闭塞末态 /446">355</td><td data-term="闭塞保持 /446">292</td><td data-term="N300 交集 /24">2</td><td data-term="对原排序功率">+4.86%</td></tr>
+<tr><td data-term="方案">A04 材料</td><td data-term="原组首步 /80">80</td><td data-term="四批末态 /224">221</td><td data-term="闭塞末态 /446">401</td><td data-term="闭塞保持 /446">388</td><td data-term="N300 交集 /24">24</td><td data-term="对原排序功率">−0.76%</td></tr>
+<tr><td data-term="方案">A20 材料</td><td data-term="原组首步 /80">80</td><td data-term="四批末态 /224">220</td><td data-term="闭塞末态 /446">402</td><td data-term="闭塞保持 /446">390</td><td data-term="N300 交集 /24">22</td><td data-term="对原排序功率">−0.50%</td></tr>
+<tr class="selected"><td data-term="方案">B04 分数</td><td data-term="原组首步 /80">80</td><td data-term="四批末态 /224">219</td><td data-term="闭塞末态 /446">401</td><td data-term="闭塞保持 /446">392</td><td data-term="N300 交集 /24">22</td><td data-term="对原排序功率">−1.02%</td></tr>
+<tr class="alt"><td data-term="方案">B20 分数</td><td data-term="原组首步 /80">80</td><td data-term="四批末态 /224">222</td><td data-term="闭塞末态 /446">401</td><td data-term="闭塞保持 /446">391</td><td data-term="N300 交集 /24">24</td><td data-term="对原排序功率">−0.35%</td></tr></tbody></table>
+<p class="note">完整图按同一底图、同一种子的定压与定流均达标且降耗计。四批 112 图 × 2 种子；闭塞 223 事件 × 2 种子。保持指至少恢复一次，随后到 T15 不再失守。N300 交集要求两个种子都双赢。功率按定压、定流、闭塞各自共同达标交集等权几何汇总。</p>
+<div class="split">
+<div class="block"><h3>保持优先选 B04，B20 作对照</h3><p>B04 相比 B20 多保持 1 条，末态双赢少 3 条。差异小，不按图换档。B04 对原排序，定压、定流、闭塞的共同功率分别低 1.42%、0.94%、0.71%。</p></div>
+<div class="block"><h3>为什么不把神经修正一起关掉？</h3><p>B04 相比 A04 保持 6 增 2 减。8 条全来自种子 0，在第 2 至 6 步已分叉。到失守那一拍才互换规则，8 条结果都没变。差异来自更早的轨迹。</p></div>
+</div>
+<footer class="foot"><div class="refs">依据<a href="../../experiments/protocols/GENFP_MICRO_RETREAT_2026-12-16.md">X27 协议</a><a href="../../results/GENFP_MICRO_RETREAT_2026-12-16_JOINT.csv">验收主表</a><a href="../../results/GENFP_MICRO_RETREAT_2026-12-16_HISTORIES.csv">闭塞分叉</a><a href="../../results/GENFP_MICRO_RETREAT_2026-12-16.md">X27 报告</a></div><b>合成验收　/　05</b></footer>
+</section>
+
+<section id="mixed" class="sheet tight">
+<header><div class="kick"><strong><i>06 / 08</i>GenFP　当前优化重点</strong><span>研究快照　2026.12.16　/　P2-X27</span></div><h2>混合边界下，先看模型有没有提出好方向</h2><p class="dek">微血管 M 把部分端点定压、其余端点定流。它是独立的边界压力测试，不属于 D/N 合成联合验收，也不等于真实单压力锚任务。</p></header>
+<div class="split">
+<div class="block"><h3>为什么必须让边界参与提议？</h3><p>在初始压流一致、管道导通规律相同的配对问题里，对同一份新材料 y，有 <span class="math">P<sub>D</sub>(y) P<sub>N</sub>(y) ≥ P<sub>0</sub>²</span>。完全不区分边界的规则无法用同一动作让两侧同时严格降耗。</p></div>
+<div class="block"><h3>现有模型已经读了边界</h3><p>定压掩码、节点源汇与边界量 β 参与决策。共享读出产生 s；同一边隐态上叠加 β × 逐管开度 × 条件增量，得到 f。问题是这两份提议能否覆盖有效方向。</p></div>
+</div>
+<div class="rule warn"><strong>M 上的 B04：</strong>末态 80/80 达标，但只有 1/80 同时降耗，平均功率比初态高 24.16%。用执行预演已有的回代列，可以判对 1,195/1,200 步功率变化方向，包含 27/31 个真实降耗步。</div>
+<div class="frame">
+<div class="label-line"><h3>拆开 B04 的 1,200 次决策</h3><span class="sub">40 张底图 × 2 种子 × 15 步，按自然轨迹逐步核查</span></div>
+<div class="band" role="img" aria-label="987 步无一阶降耗方向，185 步有方向但没选，28 步选择了一阶降耗动作">
+<i style="width:82.25%;background:var(--rust)"></i><i style="width:15.4166667%;background:var(--blue)"></i><i style="width:2.3333333%;background:var(--teal)"></i>
+</div>
+<div class="triple" style="margin-top:10px">
+<div><strong class="rust">987 次　提议覆盖不足</strong><p>即使自由改变 θ 和排序，在两份提议逐管围出的区间内也没有一阶降耗方向。</p></div>
+<div><strong class="blue">185 次　有方向，没选到</strong><p>区间内有一阶降耗选项，但实际执行未选取。这里尚未要求每个方向都保护灌注。</p></div>
+<div><strong class="teal">28 次　选中一阶降耗</strong><p>这些是按导数判断的动作。有限步重解后，整批实际降耗共 31 次，集合不完全相同。</p></div>
+</div></div>
+<table class="responsive dense"><thead><tr><th scope="col">优先级</th><th scope="col">优化对象</th><th scope="col">判断依据与边界</th></tr></thead><tbody>
+<tr><td data-term="优先级"><span class="status s3">第一优先</span></td><td data-term="优化对象">改善 s、f 对混合边界的响应</td><td data-term="判断依据与边界">原排序的 977 个受限状态中，放开提议区间、保持实际搬量，697 个能真实达标且降耗。其余 280 个损害灌注。</td></tr>
+<tr><td data-term="优先级"><span class="status s3">第二优先</span></td><td data-term="优化对象">让执行读出更好地使用重排后的风险</td><td data-term="判断依据与边界">在另一个 D/N 与闭塞面板，11 条宽松失守记录均在执行预演时已报险。固定执行比例换回均匀落点，11 条均达标且降耗。</td></tr>
+<tr><td data-term="优先级"><span class="status s2">保留约束</span></td><td data-term="优化对象">不牺牲基本供料与末态保持</td><td data-term="判断依据与边界">不能把离线最优方向直接当成推理动作。应复核 D/N 双赢、闭塞保持与同样本功率，并单列求解预算。</td></tr></tbody></table>
+<p class="note">区间判据是一阶界，不排除有限步反转。B04 的 987 次与原排序的 977 次来自不同策略的轨迹；区间外见证只在原排序上做过。</p>
+<footer class="foot"><div class="refs">依据<a href="../../experiments/protocols/GENFP_MICRO_P2_2026-12-14.md">D/N 边界命题</a><a href="../../results/GENFP_MICRO_RETREAT_2026-12-16_M_RANGE.csv">M 提议范围</a><a href="../../results/GENFP_MICRO_RETREAT_2026-12-16_M_SPACE.csv">M 区间核查</a><a href="../theory/GENFP_GLOBAL_FEEDBACK_2026-12-16.md">全局反馈推导</a><a href="../../results/GENFP_MICRO_RETREAT_2026-12-16_HIDDEN.csv">隐蔽失守</a></div><b>混合边界　/　06</b></footer>
+</section>
+
+<section id="domains" class="sheet tight">
+<header><div class="kick"><strong><i>07 / 08</i>GenFP　四域实现对照</strong><span>研究快照　2026.12.16　/　P2-X27</span></div><h2>哪些已经共用，哪些仍是分域实现？</h2><p class="dek">共用的是材料预算、物理反馈与有限步交付的定义。学习模型沿用边级记忆和可行分配思路；各域按自己的物理方程、任务信息和参数运行。</p></header>
+<table class="responsive wide domains"><thead><tr><th scope="col">物理域</th><th scope="col">资源与功能对象</th><th scope="col">已运行的数据流</th><th scope="col">现有证据与待补项</th></tr></thead><tbody>
+<tr><td data-term="物理域">线性输运<br><span class="status s1">已有主表</span></td><td data-term="资源与功能对象">电导材料；指定注入下的输运耗散与故障代价。</td><td data-term="已运行的数据流">有界物理观测 → 两层 GNN → GRU → 单份边分数 → BoxSoftmax。四种任务分别训练。</td><td data-term="现有证据与待补项">合成与真实线性共 1,960 次材料和物理检查通过。三类真实网直接迁移。全尺度多步外部对照仍缺。</td></tr>
+<tr><td data-term="物理域">非线性水网<br><span class="status s1">训练封板</span></td><td data-term="资源与功能对象">管径材料；逐用户水头下限与耗散。</td><td data-term="已运行的数据流">P0 Plain 与 Sec 共用单骨架。Sec 对内部提议作割线预演，把改善与损害送回路径，再由神经读出修正。</td><td data-term="现有证据与待补项">P0 Sec 广域 T15 为 716/800，另加物理护栏 B 为 790/800。后者不是纯神经成绩，真实终考未开。</td></tr>
+<tr class="selected"><td data-term="物理域">微血管<br><span class="status s3">主攻方向</span></td><td data-term="资源与功能对象">管径对应体积份额；目标是管段灌注和总功耗。</td><td data-term="已运行的数据流">同一隐态产生 s、f → 全局一阶预演与转置归因 → 分侧定额结算 → α 执行。</td><td data-term="现有证据与待补项">B04 已过 D/N 与持续闭塞合成门。混合边界 M 效率仍低。微血管 CDU 与真实 972 节点验收待做。</td></tr>
+<tr><td data-term="物理域">导热与辐射<br><span class="status s2">物理已验</span></td><td data-term="资源与功能对象">材料只分给导热边；热源加权温升与独立部件温限。</td><td data-term="已运行的数据流">已实现稳态导热与四次辐射平衡、灵敏度和等搬量交换。尚无该域训练后的神经策略。</td><td data-term="现有证据与待补项">T1-C 在 13 张开发图上找到 33 对服务冲突。真实样机测温只用于核查响应，不是设计优化成绩。</td></tr></tbody></table>
+<div class="frame"><h3>名字相近，职责不同</h3>
+<table class="responsive dense names"><thead><tr><th scope="col">概念</th><th scope="col">现在的含义</th></tr></thead><tbody>
+<tr><td data-term="概念">线性真实迁移</td><td data-term="现在的含义">同一线性任务的合成权重冻结迁移到 SNDlib、IEEE、东京。真实线性是一组实验，不另算一个物理域。</td></tr>
+<tr><td data-term="概念">水网 B 与微血管 B04</td><td data-term="现在的含义">水网 B 在拟议位置上报警并尝试缩步；B04 在落点形成之前只减弱显式排序，不以安全判据强制刹车。</td></tr>
+<tr><td data-term="概念">预演与求解</td><td data-term="现在的含义">水网 Sec 组装候选割线系统；微血管复用当前算子的多列响应；热网的一阶读数来自热平衡雅可比。接口相近，计算账本不同。</td></tr></tbody></table>
+</div>
+<p class="note">热网的 33 对代表动作中，一阶反馈 33/33 排对哪一方案更热，只有 10/33 预警真实越限。适合检验对同一动作的相对比较与绝对保护，尚不能由此给神经模型排名。</p>
+<footer class="foot"><div class="refs">依据<a href="../../results/GENFP_FORMAL_LINEAR_2026-12-14.md">线性正式表</a><a href="../../results/GENFP_PRESSURE_SCALE_2026-12-14.md">水网收口</a><a href="../../results/GENFP_SEC_Y_LOOP_2026-12-14.md">B 护栏</a><a href="../../results/GENFP_MICRO_RETREAT_2026-12-16.md">X27 报告</a><a href="../../results/GENFP_THERMAL_CONFLICT_2026-12-16.md">热网 T1-C</a><a href="../method/GENFP_SINGLE_BACKBONE_2026-12-14.md">单骨架方案</a></div><b>四域进展　/　07</b></footer>
+</section>
+
+<section id="next" class="sheet tight">
+<header><div class="kick"><strong><i>08 / 08</i>GenFP　组件决策与研究边界</strong><span>研究快照　2026.12.16　/　P2-X27</span></div><h2>哪些先不动，哪些值得继续做？</h2><p class="dek">已固定是本阶段沿用的接口或结构；当前候选表示有证据支持，但未完成全部实网与外部验收。下表按研究用途分组。</p></header>
+<table class="responsive dense decisions"><thead><tr><th scope="col">状态</th><th scope="col">对象</th><th scope="col">当前判断与下一步</th></tr></thead><tbody>
+<tr><td data-term="状态"><span class="status s1">已固定</span></td><td data-term="对象">问题定义与评价口径</td><td data-term="当前判断与下一步">有限步设计和受损恢复。材料盒与预算单独核验；功能检查末态、首次恢复和首达后持续保持，效率在共同达标子集上配对。</td></tr>
+<tr><td data-term="状态"><span class="status s1">暂固定</span></td><td data-term="对象">单骨架、两层 GNN、标准 GRU</td><td data-term="当前判断与下一步">保留一份可更新的边记忆，不为协作另训整套骨架。微血管保留双提议、两侧定额、独立的 θ 与 α。</td></tr>
+<tr><td data-term="状态"><span class="status s2">当前候选</span></td><td data-term="对象">全局切线、路径修正与 B04</td><td data-term="当前判断与下一步">继续保留服务路径、目标趋势和上一步实际执行误差。B04 是合成候选；B20 做过渡带对照。暂不再扫门宽。</td></tr>
+<tr><td data-term="状态"><span class="status s3">待优化</span></td><td data-term="对象">边界条件 → 基本提议</td><td data-term="当前判断与下一步">最先检查怎样区分混合工况下各路径的定压与定流贡献。已有功率方向读数用于诊断，未作为新网络输入。</td></tr>
+<tr><td data-term="状态"><span class="status s3">待优化</span></td><td data-term="对象">结算后风险 → 实际执行</td><td data-term="当前判断与下一步">现有反馈已能提示部分危险，尚未完全转化为保护行为。先核查同状态提议与执行误差，不能用全程保守换低失守率。</td></tr>
+<tr><td data-term="状态"><span class="status s4">待实现</span></td><td data-term="对象">跨域整合与热网学习</td><td data-term="当前判断与下一步">目前是研究入口与域内适配器，四域还未共用一个完整神经模型。热网神经训练、正式性能表与工程设计迁移未完成。</td></tr>
+<tr><td data-term="状态"><span class="status s4">待补证据</span></td><td data-term="对象">按领域匹配外部基线</td><td data-term="当前判断与下一步">线性 FSNet 图适配已有比较，Descent-Net 待核查；水网需对齐 P0 与 FSNet、适配 Go with the Flow；微血管 CDU 已审查，尚未适配。</td></tr>
+<tr><td data-term="状态"><span class="status s4">暂缓</span></td><td data-term="对象">单次切换 P3 与真实终考</td><td data-term="当前判断与下一步">线性换需求、水网断管均有先导，统一比较待对齐。当前候选的真实 972 节点、五城与 N352 外推终考仍冻结。</td></tr>
+<tr><td data-term="状态"><span class="status s4">后续研究</span></td><td data-term="对象">长期保持与连续再适应</td><td data-term="当前判断与下一步">固定工况长程漂移、连续未知事件、运行时更新权重是不同命题。当前证据只覆盖给定有限窗口。</td></tr></tbody></table>
+<div class="split">
+<div class="block"><h3>保留为参照，不在 B04 主路径</h3><p>水网双策略与机械护栏、微血管单价格结算、旧 433 参数采纳头、X24 brake 都有历史用途。Unit、Fixed、Dyn7、自建 L2O 属内部参照。</p></div>
+<div class="block"><h3>训练次序建议</h3><p>先稳固输运与急救提议，再接全局反馈适配协调读出。X25 同时开放主干与逐管修正，曾恢复数从 413 降至 333。两阶段方向有依据，新域从头训练仍待验证。</p></div>
+</div>
+<footer class="foot"><div class="refs">依据<a href="../GENFP_RESEARCH_OUTLINE_2026-12-15.md">研究大纲</a><a href="../../results/GENFP_MICRO_FEEDBACK_ADAPT_2026-12-16.md">X25 续训</a><a href="../method/GENFP_READAPTATION_STATUS_2026-12-11.md">方法记录</a><a href="../baselines/GENFP_BASELINE_FREEZE_2026-12-16.md">外部基线定表</a><a href="../../results/GENFP_LINEAR_SWITCH_TRAIN_2026-12-11.md">换需求先导</a><a href="../../results/GENFP_WATER_D2_2026-12-12.md">断管先导</a></div><b>待办与取舍　/　08</b></footer>
+</section>
+
+</main>
+<script>
+(() => {
+  'use strict';
+  const el = id => document.getElementById(id);
+  const theta = el('theta'), alpha = el('alpha');
+  const x = [25,35,15,25], s = [25,25,25,25], f = [35,35,15,15];
+  const logits = [Math.log(9), -Math.log(9), 0, 0];
+  function settle(q) {
+    if(q === 0) return s;
+    if(q === 1) return f;
+    const p = s.slice();
+    for (const sign of [1,-1]) {
+      const side = [0,1,2,3].filter(i => (f[i]-s[i])*sign>0);
+      const fraction = (i, level) => 1/(1+Math.exp(level-logits[i]));
+      let lo = -50, hi = 50;
+      for(let t=0;t<70;t++){
+        const mid = (lo+hi)/2;
+        const weight = side.reduce((v,i) => v+Math.abs(f[i]-s[i])*fraction(i,mid),0);
+        if(weight>q*20) lo=mid; else hi=mid;
+      }
+      for(const i of side) p[i] += (f[i]-s[i])*fraction(i,(lo+hi)/2);
+    }
+    return p;
+  }
+  const tv = (a,b) => a.reduce((v,z,i)=>v+Math.abs(z-b[i]),0)/2;
+  const pretty = n => (Math.round(n*10+1e-9)/10).toFixed(1);
+  // Allocate rounding remainders separately on the two signs to keep both totals exact.
+  function display(from,to) {
+    const v=from.map((a,i)=>(to[i]-a)*10);
+    const n=Math.round(tv(from,to)*10+1e-9), units=v.map(()=>0);
+    for(const sign of [1,-1]){
+      const a=v.map((d,i)=>({d:d*sign,i})).filter(r=>r.d>0);
+      let left=n;
+      for(const r of a){
+        const base=Math.floor(r.d+1e-10);
+        units[r.i]=sign*base;
+        left-=base;
+        r.part=r.d-base;
+      }
+      a.sort((x,y)=>y.part-x.part||x.i-y.i);
+      for(let j=0;j<left;j++)units[a[j].i]+=sign;
+    }
+    return units.map((z,i)=>from[i]+z/10);
+  }
+  function render() {
+    const q = Number(theta.value)/100, step = Number(alpha.value)/100;
+    const p = settle(q), y=x.map((a,i)=>a+step*(p[i]-a));
+    const shownP=display(s,p), shownY=display(x,y);
+    el('thetaVal').textContent = theta.value+'%';
+    el('alphaVal').textContent = alpha.value+'%';
+    x.forEach((a,i)=>{
+      const d=shownY[i]-a, value=pretty(d);
+      el('proposal'+i).dataset.raw=p[i];
+      el('actual'+i).dataset.raw=y[i];
+      el('proposal'+i).textContent=pretty(shownP[i])+'%';
+      el('actual'+i).textContent=pretty(shownY[i])+'%';
+      el('delta'+i).textContent=(Number(value)>0?'+':'')+value;
+      el('delta'+i).className=Number(value)<0?'rust':'teal';
+      const style=el('segment'+i).style;
+      style.left=(50+Math.min(0,2.5*d))+'%';
+      style.width=(Math.abs(d)*2.5)+'%';
+      style.background=d<0?'var(--rust)':'var(--teal)';
+    });
+    el('doseNum').textContent=pretty(tv(s,p))+'%';
+    el('moveNum').textContent=pretty(tv(x,p))+'%';
+    el('execNum').textContent=pretty(tv(x,y))+'%';
+  }
+  function reset(){theta.value='50';alpha.value='60';render();}
+  theta.addEventListener('input',render);
+  alpha.addEventListener('input',render);
+  el('reset').addEventListener('click',reset);
+  let before;
+  window.addEventListener('beforeprint',()=>{before=[theta.value,alpha.value];reset();});
+  window.addEventListener('afterprint',()=>{if(before){[theta.value,alpha.value]=before;render();before=null;}});
+  const links = Array.from(document.querySelectorAll('nav a[href^="#"]'));
+  const pages = links.map(a=>el(a.hash.slice(1)));
+  const menu=el('contents');
+  menu.addEventListener('change',()=>{location.hash=menu.value;});
+  let previous = -1;
+  function highlight(){
+    const i = pages.reduce((k,p,j)=>p.getBoundingClientRect().top<=120?j:k,0);
+    const active = Math.ceil(window.scrollY+window.innerHeight)>=document.documentElement.scrollHeight-1 ? pages.length-1:i;
+    if(active===previous)return;
+    previous=active;
+    menu.selectedIndex=active;
+    links.forEach((l,j)=>j===active?l.setAttribute('aria-current','location'):l.removeAttribute('aria-current'));
+    const a=links[active], n=a.parentElement;
+    if(a.offsetLeft<n.scrollLeft || a.offsetLeft+a.offsetWidth>n.scrollLeft+n.clientWidth){
+      n.scrollLeft=Math.max(0,a.offsetLeft-n.clientWidth*.4);
+    }
+  }
+  window.addEventListener('scroll',highlight,{passive:true});
+  window.addEventListener('resize',highlight);
+  highlight();
+  render();
+})();
+</script>
+</body>
+</html>

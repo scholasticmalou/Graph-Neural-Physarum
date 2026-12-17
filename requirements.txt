@@ -1,0 +1,8 @@
+--index-url https://download.pytorch.org/whl/cu128
+--extra-index-url https://pypi.org/simple
+
+torch==2.11.0+cu128
+numpy==2.4.6
+matplotlib==3.11.0
+scipy==1.18.0
+networkx==3.6.1

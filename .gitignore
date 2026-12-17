@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs, temporary scratch & local coordination files
+*.log
+*.tmp
+_tmp/
+scratch/
+discussion/
+communication/
+AGENTS.md
+.worktrees/
+.swarm-worktrees/
+
+# Large checkpoints, binary archives & raw run outputs
+archive/
+outputs/
+results/runs/
+results/*.csv
+results/*.json
+results/*.npz
+results/*.gz
+*.pt
+*.pth
+*.ckpt
+*.npz
