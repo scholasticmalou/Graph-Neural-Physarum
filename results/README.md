@@ -2,9 +2,23 @@
 
 [当前研究判断与权重用途](../docs/method/GENFP_READAPTATION_STATUS_2026-12-11.md) · [论文证据与适用条件](../docs/paper/GENFP_PAPER_CORE_DRAFT_2026-12-13.md) · [路径机制与验证](../docs/method/GENFP_REVERSE_SERVICE_2026-12-13.md)
 
+## 2026-12-18 的证据
+
+**[统一架构 V0.1，C9–U5](GENFP_UNIFIED_FIRST_2026-12-18.md)**。对象绑定、当前与预演分工、半梯度对照、四类任务及未见 LP 与微血管压力复核。权重与证据清单（本地 `archive/genfp_unified_20261218/candidate.json`）。
+
 ## 2026-12-17 的证据
 
-**[C4-H 无线 CDU 运行记录](GENFP_CDU_STRICT_2026-12-17.md)** · [冻结协议](../experiments/protocols/GENFP_CDU_STRICT_2026-12-17.md) · [取回快照](../archive/genfp_cdu_full_20261217/status.json)。[加速实测与续查](GENFP_CDU_ACCEL_2026-12-18.md)。同一训练继续，末轮核验后才填项目分数。
+**[C8 全局调制](GENFP_C8_GLOBAL_2026-12-18.md)**。资源输入八组合、同容量动态与固定摘要、摘要互换。
+
+**[C7 等量分配](GENFP_C7_EQUAL_2026-12-18.md)**。主指标 339/462，配对作用均值化仍为 339。分化主要依赖资源侧输入。
+
+**[C6-G 训练梯度与等量干预](GENFP_C6_GRADIENT_2026-12-18.md)**。初始化与末轮的信号分解。
+
+**[C6 作用条件化交叉协调](GENFP_C6_COORDINATION_2026-12-18.md)**。六臂双种子和同权重机制复核已完成。
+
+**[C5 冻结同步](GENFP_C5_SYNC_2026-12-18.md) · [深度和动员](GENFP_C5_DEPTH_2026-12-18.md)**。第二轮同拍补偿不升格；末步重排的交付收益和效率损失分列。
+
+**[C4-H 无线 CDU 末轮验收](GENFP_CDU_STRICT_2026-12-17.md)** · [加速记录](GENFP_CDU_ACCEL_2026-12-18.md) · [合并矩阵](../archive/genfp_cdu_full_20261217/project_panels.csv)。完整训练与评分已复核，7 点曾整图达标 1/231。
 
 **[C4-G 外部基线执行](GENFP_EXTERNAL_RELEASE_2026-12-17.md)** · [论文报告](../archive/genfp_external_release_20261217/native_reports.csv) · [作者数值法](../archive/genfp_external_release_20261217/author_solver.csv) · [四域图适配](../archive/genfp_external_release_20261217/graph_adaptations.csv) · [作者投影层](../archive/genfp_external_release_20261217/author_layer.csv) · [BM 复算](../archive/genfp_external_release_20261217/bm.csv)。外部引用以此为入口，前轮矩阵保留诊断。
 

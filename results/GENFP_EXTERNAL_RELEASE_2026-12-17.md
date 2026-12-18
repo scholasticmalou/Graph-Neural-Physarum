@@ -1,6 +1,6 @@
 # C4-G｜外部基线执行与引用入口
 
-**后续：[C4-H](GENFP_CDU_STRICT_2026-12-17.md) 已启动无线 CDU 同批复现。** 本页保留原始交付时点，末轮评分通过前不填无线项目分数。
+**后续：[C4-H 已完成](GENFP_CDU_STRICT_2026-12-17.md)，[新版矩阵](../archive/genfp_cdu_full_20261217/project_panels.csv)新增 CDU 三行。下文保留 C4-G 当时的缺项。**
 
 2026-12-17 · [分项协议](../experiments/protocols/GENFP_EXTERNAL_RELEASE_2026-12-17.md) · [论文数据](../archive/genfp_external_release_20261217/native_reports.csv) · [项目配置汇总](../archive/genfp_external_release_20261217/project_panels.csv) · [原始审计](GENFP_EXTERNAL_FIDELITY_2026-12-17.md) · [复核指纹](../archive/genfp_external_release_20261217/release.json)
 
@@ -52,6 +52,6 @@ CDU 的原生口径已有成绩，直接引用，不因缺作者权重重跑整�
 
 ## 5. 可复核入口
 
-- 运行目录 `/mnt/data01/Zhangxuheng/bioai_baseline_replay_20261217_Usbt2z`。原目录只读。四个原工作目录取 U16 / U17 的 launch.json 的 root、U18 的 lab_original 和 lab_pdl_active。分别在其环境用单线程 FP64、PYTHONPATH=. 运行[回放](../experiments/baselines/replay_external_weights.py)，组编号 0/1/2/3，参数 `--workers 10`。水网独立进程恢复用[补跑入口](../experiments/baselines/replay_external_fresh.py)与编号 0 或 3。
+- 运行目录 `$RUN_ROOT/bioai_baseline_replay_20261217_Usbt2z`。原目录只读。四个原工作目录取 U16 / U17 的 launch.json 的 root、U18 的 lab_original 和 lab_pdl_active。分别在其环境用单线程 FP64、PYTHONPATH=. 运行[回放](../experiments/baselines/replay_external_weights.py)，组编号 0/1/2/3，参数 `--workers 10`。水网独立进程恢复用[补跑入口](../experiments/baselines/replay_external_fresh.py)与编号 0 或 3。
 - C4-W 实验目录内运行[作者数值法](../experiments/baselines/replay_wmmse_author.py)及[投影](../experiments/baselines/replay_pinet_author.py)。投影入口接作者 pinet 根目录；CPU x64，依赖用 12 月 14 日作者复跑目录的 deps 和 pimat。脚本均在新运行目录，输出不回写旧实验。
 - 本地执行 `python -B -m experiments.baselines.release_external` 从已取回的逐批回放证据重建数据表，再运行 `python -B -m unittest tests.test_genfp_external_release`。[生成器](../experiments/baselines/release_external.py)校验归档、来源、权重及批次完整性，[测试](../tests/test_genfp_external_release.py)阻止短训和内控混入。

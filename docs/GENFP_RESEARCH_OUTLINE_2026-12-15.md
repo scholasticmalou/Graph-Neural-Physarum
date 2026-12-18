@@ -1,5 +1,7 @@
 # GenFP 研究大纲：有限步设计、长期保持与连续再适应
 
+**第一层最新节点（12-18）：[统一模型 V0.1](../results/GENFP_UNIFIED_FIRST_2026-12-18.md)**。固定同一 [神经协调律](method/GENFP_RESOURCE_COORDINATION_2026-12-16.md#unified-first)，按题独立权重。无线验证兼容，LP 与输运验证新读出；深缺口恢复仍是第一层的未决问题。
+
 **[仿生总问题](theory/GENFP_RESEARCH_RECONSTRUCTION_2026-12-09.md#bio-core)：一个系统如何依据局部功能刺激，在有限资源条件下协调自身结构和行为？**
 
 **机器学习主问题：给定有限次系统响应，哪些信息足以区分需要不同分配的任务，怎样让神经策略利用这些信息协调资源？** 输运网络是第一个研究载体。通用性首先指在其他耦合系统中，类似的决策困难和可检验的协调机制是否仍然成立。
@@ -16,6 +18,8 @@
 ## 2026-12-17 研究决定：有限反馈下的结构化约束 L2O
 
 **候选主张。** 在强耦合系统中，一笔调整既改变当前效用，也可能为其他资源释放或消耗行动空间。要检验的是：让神经策略保留“哪个对象受哪笔调整影响”的对应关系，协调同拍的净损益，并在有用行动仍受限时跨步传递请求，能否在给定反馈预算内找到更多**同时合格且优质**的配置？
+
+**2026-12-18 主线决定。** 第一层仍研究有限资源与反馈预算下，系统如何依据整体功能需求和局部反馈，自适应地协调资源行动。近期的[同步补偿、跨步请求、选择性响应与等量干预](method/GENFP_RESOURCE_COORDINATION_2026-12-16.md#coordination-focus)依次检验同一条机制链。最终看模型是否交付更多同时合格且优质的配置。共同偏移是排查协调失效的线索，不另立“神经网络走捷径”课题；不以证明某种注意力架构优越为目标。
 
 | 层次 | 怎么检验 | 什么结果会收窄主张 |
 |---|---|---|
@@ -47,13 +51,15 @@
 | C4-L | [LP 原文和开发诊断](../results/GENFP_LP_EXTERNAL_2026-12-17.md)及[矩阵](../archive/genfp_external_matrix_20261217/matrix.csv) | 八份 8 轮权重仅作诊断，正式同协议对照待补。CDU 七步加载回放通过，仍缺无线配套权重 |
 | C4-F | [全域基线复核](../results/GENFP_EXTERNAL_FIDELITY_2026-12-17.md) | 7,594 条输运适配轨迹与无线 512 图复算；作者任务、图适配、数值控制、诊断和接口分列 |
 | C4-G | [外部基线执行](../results/GENFP_EXTERNAL_RELEASE_2026-12-17.md) | 25 项论文读数；20 份权重回放，作者无线求解器、投影层及 BM 复核。项目适配与原生报告分列 |
-| C4-H | [无线 CDU 发布脚本复现](../results/GENFP_CDU_STRICT_2026-12-17.md) | 2,000 周期[加速续训](../results/GENFP_CDU_ACCEL_2026-12-18.md)，末轮自动评分，未发布中间权重的性能数字 |
+| C4-H | [无线 CDU 发布脚本复现](../results/GENFP_CDU_STRICT_2026-12-17.md) | 完整训练及末轮评分通过，7 点整图合格 1/231 |
 
 **当前判据。** 第一层让神经策略生成有价值的候选，外部选择器保留已核验最佳；不训练停机，实际执行后的持续保持归第二层。仍在固定环境下检验，不引入外部扰动。
 
-**C4-G 决策。** 先按原题原指标采用作者报告，缺该项时使用同题权重；再无权重才严格复现。稽核[论文读数](../archive/genfp_external_release_20261217/native_reports.csv)和[本项目面板](../archive/genfp_external_release_20261217/project_panels.csv)，不从短训推断方法排名。无线 CDU 同批通过数等缺项必须保留，暂不进入自有架构优化。
+**C4-G 决策。** 先按原题原指标采用作者报告，缺该项时使用同题权重；再无权重才严格复现。稽核[论文读数](../archive/genfp_external_release_20261217/native_reports.csv)和[本项目面板](../archive/genfp_external_release_20261217/project_panels.csv)，不从短训推断方法排名。
 
-1. [无线原题对照](baselines/GENFP_COORDINATION_TASKS_2026-12-16.md#wireless-comparison)：[C4-W](../results/GENFP_C4_WIRELESS_EXTERNAL_2026-12-17.md)已复用 D3、跑完 WMMSE-ADMM 冷启动及双种子图预测 + 精确 QP 控制。CDU 仍缺权重；官方报告单列。相同末次投影下 D3 相对 D2 保留增益，和数值法平均接近、逐图胜少负多。
+**12 月 18 日 C4-H。** [77 行参照](../archive/genfp_cdu_full_20261217/project_panels.csv)与原文 25 行分列。开发参照阶段收口。按[架构审阅](method/GENFP_ARCHITECTURE_REVIEW_2026-12-18.md#tests)优先区分同步补偿与跨步请求。独立 LP 自建面板仍无同批正式神经成绩，原生比较要让自有方法对齐原题。
+
+1. [无线原题对照](baselines/GENFP_COORDINATION_TASKS_2026-12-16.md#wireless-comparison)：[C4-W](../results/GENFP_C4_WIRELESS_EXTERNAL_2026-12-17.md)已复用 D3、跑完 WMMSE-ADMM 冷启动及双种子图预测 + 精确 QP 控制。CDU 已按发布脚本复现；官方报告单列。相同末次投影下 D3 相对 D2 保留增益，和数值法平均接近、逐图胜少负多。
 2. 输运复用 [U15–18 同配置成绩](../archive/genfp_baseline_coverage_20261217/ledger.csv)。[第三组 LP](baselines/GENFP_COORDINATION_TASKS_2026-12-16.md#native-lp)优先让 GenFP 对齐原文任务。先查原表、数据生成与划分、可用权重、训练预算、修复和指标，确定能否直接引用或冻评，再决定是否需要补训。短训只作实现诊断，固定价格是独立数值控制，不据此替换学习基线。
 3. 基线就绪后回到[协作机制设计](method/GENFP_RESOURCE_COORDINATION_2026-12-16.md#cooperation)：先在只撤下交叉同步余量与显式转交，再单独开放双向增撤。依据是[满功率下的可达性证明](theory/GENFP_RESOURCE_EFFECT_2026-12-17.md#joint-release)，不能把旧逐项限撤的失败归给全部只撤策略。
 4. 同一协调架构在获准的任务上分别训练。无线检验非凸互损，输运以线性及微血管检验隐式响应，候选 LP 检验显式约束和可度量的最优差距。热辐射扩展，水网最后。独立确认集（含 KL 936、FaDu）继续冻结。

@@ -18,7 +18,18 @@ Rather than claiming inner convex-solver speedup or unbounded global optimality,
 
 ## Current Research Progress (2026-12-18)
 
-The project currently operates along two tightly linked tracks: **(1) General Coupled Coordination & External Baseline Closure (C1–C4)** and **(2) Unified Multi-Domain Transport Reference (`GenFP shared v1`, U1–U18)**, preparing for the next-generation unified architecture (**C5**).
+**GenFP V0.1** uses one [5,115-parameter neural policy](src/genfp/aligned.py) with task-specific weights and [native response and feasibility operators](src/genfp/resource_frames.py). The policy learns how strongly each resource should respond to the current utility gradient and service needs, while retaining the earlier proposal feedback and cross-step requests. Wireless reuses the previous policy with both new coefficients set to zero.
+
+[Architecture and equations](docs/method/GENFP_RESOURCE_COORDINATION_2026-12-16.md#unified-first) · [Experiments C9 and U1–U5](results/GENFP_UNIFIED_FIRST_2026-12-18.md) · [Protocol](experiments/protocols/GENFP_UNIFIED_FIRST_2026-12-18.md)
+
+| Evaluation | Two-seed results | Comparison |
+|---|---|---|
+| Wireless, 7 evaluated points | 90 and 84 of 231 feasible instances reached rate ≥3 | CDU and WMMSE-ADMM: 1 each. A predictor with an additional exact QP reached 140 and 138. |
+| Packing / covering LP, new instances | Lower optimality gap on 798 of 800 paired comparisons | Same inputs with fixed coefficients; 200 matrices × 2 problems × 2 seeds. |
+| Linear transport, 128 development cases | Mean power 19.95% and 21.55% lower | Mirror descent (MD), 16 evaluated states. |
+| Microvascular occlusion, 96 new graphs | Recovered 76 and 75 vs 80 for MD | Power 8.64% and 6.79% lower on jointly recovered cases. |
+
+Transport uses three transpose columns and one forward column per update vs one transpose for MD. Equal evaluations do not imply equal computational cost. These results cover synthetic tasks; V0.1 has not been evaluated on the withheld real networks.
 
 ### 1. Theory & Formalization
 - **Decision Information vs. Equivariance Bounds** ([`GENFP_DECISION_INFORMATION_2026-12-16.md`](docs/theory/GENFP_DECISION_INFORMATION_2026-12-16.md)): Separates representation-merging loss $D_{\mathrm{info}}$ from deterministic equivariance constraints $D_{\mathrm{eq}}$ (Propositions 1–3), proves continuation-dependent action value reversal, and defines the **fixed-denominator attainment curve** $A_B^\pi(q)$ (`#attainment`).
@@ -42,7 +53,7 @@ Evaluated on 100-pair 2,000 m wireless interference networks (512 fresh developm
 
 - **Causal Proof of Cross-Step Relay**: Turning on zero-retrain help-intent relay (D3 vs. D2, identical 5,065 parameters) yields **+54 net recovered graph-seed pairs with 0 regressions** (42/54 provably unreachable by T14 without earlier relay). Under a shared final exact QP projection (`15+1`), D3+QP still outperforms D2+QP by **+0.01501** (wins 178/231, halving L1 projection correction).
 - **Clear Diagnostic Target for C5**: Against WMMSE-ADMM+QP (`15+1`), D3+QP is near parity on mean rate (−0.00132) with a sharp split: it wins decisively on hard graphs where D3 had not yet reached feasibility (**+0.150 / +0.144**, winning 28/32 & 34/38), while trailing slightly on easy graphs already feasible under release-only bounds (−0.041 / −0.014). This directly motivates opening simultaneous release and bidirectional updates in C5.
-- **C4-H Strict Author Wireless CDU Reproduction (In Progress)**: Strict 2,000-cycle reproduction of the author's locked script (`16,000` dual + `20,224` primal updates) with verified **bit-exact zero-error 6.7× GPU acceleration** (CUDA Graphs + ordered message kernels + atomic asynchronous checkpointing; [C4-H](results/GENFP_CDU_STRICT_2026-12-17.md) · [Accel](results/GENFP_CDU_ACCEL_2026-12-18.md)).
+- **C4-H wireless CDU reproduction:** The completed 2,000-cycle run reached rate ≥3 with all service requirements met on 1 of 231 feasible project cases at the seven-point cutoff. [Run report](results/GENFP_CDU_STRICT_2026-12-17.md) · [Acceleration](results/GENFP_CDU_ACCEL_2026-12-18.md).
 
 ### 3. External Baseline Fidelity & Release Audit (C4-B / C4-L / C4-F / C4-G)
 - Audited and separated **published paper tables** (25 rows), **author-task reruns**, **4-domain graph adaptations** (20 frozen checkpoints across 7,594 trajectories and 42,488 candidate points replayed bit-exactly), **author algorithm checks** (WMMSE-ADMM, Πnet JAX projection layer, Bohn–Magnasco), and **numerical controls** ([C4-F](results/GENFP_EXTERNAL_FIDELITY_2026-12-17.md) · [C4-G](results/GENFP_EXTERNAL_RELEASE_2026-12-17.md)).
@@ -60,7 +71,7 @@ Evaluated on 100-pair 2,000 m wireless interference networks (512 fresh developm
 Graph-Neural-Physarum/
 ├── src/                        # Core models, physical solvers, & GenFP shared v1 package (src/genfp/)
 ├── experiments/
-│   ├── coordination/           # C1–C4 wireless coordination, C3-D3 relay, C4-W external & C4-H CDU accel
+│   ├── coordination/           # C1–C9 coordination and V0.1 training, diagnostics and evaluation
 │   ├── baselines/              # C4-B/L/F/G cross-task external baseline audits, LP checks & release pipeline
 │   ├── unification/            # U1–U18 4-domain transport unification & external comparison matrix
 │   ├── extensions/             # Microvascular, thermal, water & linear domain physics and experiments
@@ -75,11 +86,11 @@ Graph-Neural-Physarum/
 │   └── figures/                # Architecture diagrams (HTML/PDF/PNG)
 ├── results/                    # Mainline experiment reports (.md) & summary figures (.pdf/.png)
 ├── data/                       # Frozen dataset splits & real-data source inventories (metadata only)
-├── tests/                      # Unit & regression test suite (85 test modules)
+├── tests/                      # Unit & regression test suite
 └── requirements.txt            # Python environment specification
 ```
 
-> **Note on Large Artifacts:** Multi-gigabyte binary checkpoints, raw trajectory dumps (`archive/`, `outputs/`, `results/runs/`), and raw CSV/JSON logs are excluded from Git tracking via `.gitignore`. All reports record deterministic hashes and reproduction commands.
+> **Artifacts:** The repository includes code, protocols and reports. Checkpoints, the inference bundle, local run archives and raw trajectories are excluded. Structural tests run without them; archive replay and export require the original artifacts. `$RUN_ROOT` denotes a local experiment directory.
 
 ---
 
@@ -102,16 +113,16 @@ pip install -r requirements.txt
 Run core unit tests for the theoretical bounds, coordination operators, and policy interfaces:
 
 ```bash
-python -B -m unittest tests.test_genfp_decision_information tests.test_genfp_c3_delayed tests.test_genfp_c4_wireless
+python -B -m unittest tests.test_genfp_decision_information tests.test_genfp_coordination_c3 tests.test_genfp_c3_refresh tests.test_genfp_c4_wireless tests.test_genfp_c7_equal tests.test_resource_coordination
 ```
 
 ---
 
-## Roadmap (Next: C5 Unified Architecture)
+## Current scope
 
-1. **Close C4-H Wireless CDU:** Record strict 2,000-cycle author-default CDU scores on the shared 512 / 231 wireless benchmark alongside D3 and WMMSE-ADMM using fixed-denominator attainment curves $A_B^\pi(q)$ at 7 and 16 evaluations.
-2. **Simultaneous vs. Cross-Step Causal Disentanglement:** Run the 2×2 wireless ablation (*per-coordinate release vs. simultaneous release × relay off/on*) followed by opening **bidirectional resource adjustments** to unlock efficiency on already-feasible graphs.
-3. **Cross-Mechanism Unification:** Transfer the exact same domain-agnostic coordination computation (proposal → object impact $Kd$ → conditional feedback $K^\top w$ + general constraint-consumption relay $B$ → domain-native executor) to linear and microvascular transport networks, comparing directly against C4-G external baselines and `GenFP shared v1`.
+1. Keep V0.1 as the unified reference. The earlier transport-only `shared v1` remains a separate control.
+2. Investigate failures under deep initial service deficits. Report coverage separately from efficiency on common feasible cases.
+3. Heat and water remain extensions for V0.1. Real-world confirmation sets remain withheld.
 
 ---
 

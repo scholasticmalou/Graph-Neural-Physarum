@@ -2,7 +2,21 @@
 
 2026-12-17 · [执行协议](../experiments/protocols/GENFP_CDU_STRICT_2026-12-17.md) · [前一轮外部表](GENFP_EXTERNAL_RELEASE_2026-12-17.md) · [本地启动快照](../archive/genfp_cdu_full_20261217/status.json)
 
-**已启动，尚无末轮成绩。** 本地状态为取回时刻的快照，远端状态文件是当前进度依据。只有通过完整性检查的 `final_scores.json` 才可用于更新项目同批分数。论文报告和项目成绩分列。
+**已完成并复核。** 北京时间 12 月 18 日 04:04:28 训练结束，04:06:34 自动评分结束。自首周期记录到末轮约 4 小时 49 分，包含原慢版与两次切换。最终加速段普通周期 1,799 次均值 3.97 秒，长周期 74 次均值 76.47 秒。2,000 条历史连续，对偶 16,000、原始 20,224 次；未按验证结果选轮。
+
+## 末轮验收
+
+[逐项结果](../archive/genfp_cdu_full_20261217/final_scores.json) · [合并矩阵](../archive/genfp_cdu_full_20261217/project_panels.csv) · [复核入口](../experiments/baselines/close_cdu.py) · [架构审阅及同预算对照](../docs/method/GENFP_ARCHITECTURE_REVIEW_2026-12-18.md#evidence)
+
+| 已付评分点 | 512 图末次速率 | 平均正缺口 | 231 可行图末次 / 曾全达标 | 曾达标且速率 ≥3 |
+|---|---:|---:|---:|---:|
+| 1 | 2.69477 | 0.217263 | 0 / 0 | 0 |
+| 4 | 2.97095 | 0.112817 | 0 / 0 | 0 |
+| 7 | 2.98648 | 0.059924 | 1 / 1 | 1 |
+
+发布脚本的独立 128 图末次为 2.98444 / 0.060944。项目 512 图平均质量达到 2.98 与 0.06 两个阈值；231 张可行图中，最差用户缺口中位数 0.58412，即使放宽到 0.01 也只有 1 张末次合格。平均缺口与逐图全部用户合格是不同要求。
+
+在工作树运行 `python -B -m experiments.baselines.close_cdu`。校验两次切换、权重、原始输入、评测入口、评分数组和 C4-G 输出哈希；从功率重新计算 512 × 7 × 100 个速率，聚合值与归档在绝对误差 1e-12 内一致。保留 C4-G 原 74 行，新增 3 个截点，不算三个模型。作者论文、公开脚本、项目同批三种证据分别报告。
 
 ## 1. 哪个协议
 
@@ -31,7 +45,7 @@
 
 **12 月 18 日更新：** 第 76 个完整周期后已交接至[加速入口](GENFP_CDU_ACCEL_2026-12-18.md)，训练会话、日志和断点恢复按新记录查；以下原入口不再并行启动。自动评分与最终验收逻辑保持原状。
 
-实验室本轮根目录 `/mnt/data01/Zhangxuheng/bioai_cdu_full_20261217_4vKRBz`，脚本在该目录的 `experiments/coordination/`，状态在 `archive/genfp_cdu_full_20261217/`。训练会话 `bioai_cdu_4vKRBz`，自动评分会话 `bioai_cdu_eval_4vKRBz`。工作目录沿用 `/mnt/data01/Zhangxuheng/bioai_c4w_20261217_5qfZ5P`，解释器 `/home/ices204/anaconda3/bin/python`，绘图依赖复用 12 月 14 日的 pimat。训练仅暴露 GPU 2，末轮评分使用 CPU。
+实验室本轮根目录 `$RUN_ROOT/bioai_cdu_full_20261217_4vKRBz`，脚本在该目录的 `experiments/coordination/`，状态在 `archive/genfp_cdu_full_20261217/`。训练会话 `bioai_cdu_4vKRBz`，自动评分会话 `bioai_cdu_eval_4vKRBz`。工作目录沿用 `$RUN_ROOT/bioai_c4w_20261217_5qfZ5P`，解释器 `python`，绘图依赖复用 12 月 14 日的 pimat。训练仅暴露 GPU 2，末轮评分使用 CPU。
 
 1. 先查 `status.json`、`scoring_status.json`、`driver.log` 和 `history/` 末项；若已有 `final_scores.json`，核对末轮权重及 `final_arrays.npz` 的哈希，按固定分母汇总。
 2. 若中断，仅在原进程已退出后用相同环境执行 `cdu_strict.py`，自动从 `checkpoint.pt` 恢复；旧运行有排他锁。若评分进程已退出，恢复训练后再以 `cdu_final_score.py --watch` 启动评分。无需重新生成数据或选轮。
