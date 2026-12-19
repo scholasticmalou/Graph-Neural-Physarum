@@ -1,0 +1,42 @@
+{
+  "schema": "genfp.deep-gap.manifest.v1",
+  "commit": "c88151cde5aa1e44c35fdaa1c82d86379169b48f",
+  "split": "synthetic_development",
+  "repo": "/absolute/Graph-Neural-Physarum",
+  "data": {
+    "path": "/absolute/archive/authorized/public/tasks.pt",
+    "sha256": "REPLACE_WITH_EXISTING_PUBLIC_TASKS_SHA256",
+    "origin": "public_synthetic_development"
+  },
+  "candidate_manifest": {
+    "path": "/absolute/archive/genfp_unified_20261218/candidate.json",
+    "sha256": "REPLACE_WITH_FROZEN_CANDIDATE_JSON_SHA256"
+  },
+  "weights": [
+    {
+      "seed": 0,
+      "path": "/absolute/archive/genfp_unified_20261218/qualified/micro_0.pt",
+      "sha256": "COPY_FROM_FROZEN_CANDIDATE_NOT_A_NEW_MODEL"
+    },
+    {
+      "seed": 1,
+      "path": "/absolute/archive/genfp_unified_20261218/qualified/micro_1.pt",
+      "sha256": "COPY_FROM_FROZEN_CANDIDATE_NOT_A_NEW_MODEL"
+    }
+  ],
+  "cut_steps": [
+    0,
+    3,
+    7,
+    14
+  ],
+  "group_size": 3,
+  "random_seed": 20261219,
+  "max_linear_score_mismatch": 0.05,
+  "expected_event_count": 223,
+  "expected_recovered": {
+    "0": 187,
+    "1": 182
+  },
+  "deep_cohort_note": "Keep both normalized and native-relative gaps; bind published 84 to archived event IDs before claiming reproduction."
+}
