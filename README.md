@@ -16,7 +16,12 @@ Rather than claiming inner convex-solver speedup or unbounded global optimality,
 
 ---
 
-## Current Research Progress (2026-12-18)
+## Current Research Progress (2026-12-19)
+
+**V0.1 P0 Diagnostic & Controls (2026-12-19)** ([Report](results/GENFP_V01_P0_2026-12-19.md) · [Protocol](experiments/protocols/GENFP_V01_P0_2026-12-19.md)):
+- **Resource-wise vs. graph-shared readout:** Per-resource conditioning beats fully shared coefficients on packing LP (91/100 and 97/100 wins) and reduces jointly feasible microvascular power (D −2.66%/−3.32%, N −5.88%/−9.05%, M −4.07%/−7.01%, occlusion −5.98%/−2.85%), while fully shared coefficients remain competitive on covering LP.
+- **Same-permission wireless retraining:** Compared with base-readout retraining, adding the explicit utility/service direction coefficients trades short-budget recovery for long-budget high-rate delivery (7 evals: 202 vs 212 reaching rate ≥3; 16 evals: **328 vs 307**, +22/−1 paired).
+- **Deep-deficit occlusion (>80%):** Of 29 jointly failed cases, 15 defeat all six reference baselines; on the 9 cases solved by `shared v1` (both seeds) but missed by MD, V0.1 already boosts the primary target edge on step 1 (8/9, 8/9) but moves less net mass (5.87%/6.78% vs 13.92%/12.77%) and drifts off the top initial-service edges.
 
 **GenFP V0.1** uses one [5,115-parameter neural policy](src/genfp/aligned.py) with task-specific weights and [native response and feasibility operators](src/genfp/resource_frames.py). The policy learns how strongly each resource should respond to the current utility gradient and service needs, while retaining the earlier proposal feedback and cross-step requests. Wireless reuses the previous policy with both new coefficients set to zero.
 

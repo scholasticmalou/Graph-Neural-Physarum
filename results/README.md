@@ -1,5 +1,9 @@
 # 结果索引
 
+## 2026-12-19
+
+[V0.1 P0：深缺口、全局与局部响应、无线同权限实训](GENFP_V01_P0_2026-12-19.md) · [预设方案](../experiments/protocols/GENFP_V01_P0_2026-12-19.md)。保留原版，覆盖 LP 全共享有竞争力，逐资源在装填和微血管效率占优。
+
 [当前研究判断与权重用途](../docs/method/GENFP_READAPTATION_STATUS_2026-12-11.md) · [论文证据与适用条件](../docs/paper/GENFP_PAPER_CORE_DRAFT_2026-12-13.md) · [路径机制与验证](../docs/method/GENFP_REVERSE_SERVICE_2026-12-13.md)
 
 ## 2026-12-18 的证据
